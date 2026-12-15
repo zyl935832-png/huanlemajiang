@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A2418">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="欢乐麻将">
+<title>欢乐麻将</title>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  /* 真机防误触：禁下拉刷新 / 禁长按选中与系统复制菜单 */
+  html,body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  html{-webkit-text-size-adjust:100%;}
+
+  body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    background:#071A12;
+    color:#F4EBD6;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* ================= 舞台：深墨绿绒布 ================= */
+  .app{
+    position:relative;
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:26px 20px calc(22px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow-x:clip;
+    isolation:isolate;
+    background:
+      radial-gradient(120% 62% at 50% 20%, #1D5138 0%, rgba(29,81,56,0) 64%),
+      radial-gradient(90% 50% at 50% 100%, #1A4A34 0%, rgba(26,74,52,0) 62%),
+      linear-gradient(178deg,#123A28 0%, #0C2C1E 46%, #061710 100%);
+  }
+
+  /* 绒布纤维噪点（inline SVG feTurbulence） */
+  .noise{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    opacity:.15;
+    mix-blend-mode:overlay;
+    pointer-events:none;
+  }
+
+  /* 深红木镶边 + 暗角聚焦 */
+  .app::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    box-shadow:
+      inset 0 0 0 1px #8A3626,
+      inset 0 0 0 2.5px #C9A24C,
+      inset 0 0 0 4px #2E0A07,
+      inset 0 0 0 11px #52150E,
+      inset 0 0 0 11.5px rgba(0,0,0,.5),
+      inset 0 0 0 12px rgba(255,222,150,.16),
+      inset 0 4px 10px -4px rgba(255,200,140,.14),
+      inset 0 0 52px rgba(0,0,0,.5),
+      inset 0 0 140px rgba(0,0,0,.44);
+  }
+
+  /* ================= 四角国风角花 ================= */
+  .corner{
+    position:absolute;
+    width:164px;
+    height:164px;
+    z-index:2;
+    pointer-events:none;
+    opacity:.42;
+    filter:drop-shadow(0 0 6px rgba(201,162,76,.18));
+  }
+  .corner.tl{top:12px;left:12px;}
+  .corner.tr{top:12px;right:12px;transform:scaleX(-1);}
+  .corner.bl{bottom:12px;left:12px;transform:scaleY(-1);}
+  .corner.br{bottom:12px;right:12px;transform:scale(-1,-1);}
+
+  /* ================= 声音快捷开关 ================= */
+  .sound-toggle{
+    position:absolute;
+    top:calc(14px + env(safe-area-inset-top));
+    right:14px;
+    z-index:8;
+    min-height:48px;
+    padding:0 16px 0 12px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border-radius:999px;
+    border:1.5px solid rgba(201,162,76,.92);
+    background:linear-gradient(180deg,#216346 0%, #144430 55%, #0C3021 100%);
+    color:#FFF7DF;
+    font-family:inherit;
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:.02em;
+    line-height:1;
+    white-space:nowrap;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    text-shadow:0 1px 2px rgba(0,18,10,.6);
+    box-shadow:
+      0 0 0 1px rgba(4,20,12,.85),
+      0 4px 0 #061D13,
+      0 8px 14px rgba(0,0,0,.5),
+      inset 0 2px 0 rgba(255,255,255,.24),
+      inset 0 -4px 8px rgba(0,0,0,.28);
+    transition:transform .16s ease, box-shadow .16s ease, background .2s ease, color .2s ease;
+  }
+  .sound-toggle .snd-ico{font-size:20px;line-height:1;}
+  .sound-toggle:focus-visible{outline:3px solid #FFE7A6;outline-offset:3px;}
+  .sound-toggle:active{
+    transform:translateY(2px);
+    box-shadow:
+      0 0 0 1px rgba(4,20,12,.85),
+      0 2px 0 #061D13,
+      0 4px 10px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .sound-toggle.is-off{
+    border-color:rgba(196,180,138,.6);
+    background:linear-gradient(180deg,#313633 0%, #1E221F 60%, #131614 100%);
+    color:#EAE3D0;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.8),
+      0 4px 0 #0A0C0B,
+      0 8px 14px rgba(0,0,0,.45),
+      inset 0 2px 0 rgba(255,255,255,.12);
+  }
+
+  /* ================= 内容层 ================= */
+  .stage{
+    position:relative;
+    z-index:3;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* ---------- 匾额 ---------- */
+  .brand{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    width:100%;
+    margin:2px 0 34px;
+  }
+  /* 匾额外光晕呼吸 */
+  .brand::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:58%;
+    width:330px;
+    height:150px;
+    margin:-75px 0 0 -165px;
+    z-index:-1;
+    border-radius:50%;
+    background:radial-gradient(closest-side, rgba(228,192,118,.38), rgba(228,192,118,0) 78%);
+    filter:blur(6px);
+    animation:haloBreathe 4.6s ease-in-out infinite;
+    pointer-events:none;
+  }
+
+  /* 匾额上方的主牌：發（复用牌面组件） */
+  .emblem{
+    position:relative;
+    z-index:3;
+    width:62px;
+    height:80px;
+    margin-bottom:-15px;
+    border-radius:10px;
+    background:linear-gradient(158deg,#FFFDF4 0%,#F8F1DC 48%,#EDE1C3 82%,#E2D4B0 100%);
+    box-shadow:
+      0 0 0 1px rgba(150,128,86,.6),
+      inset 0 2px 0 rgba(255,255,255,.95),
+      inset 0 -3px 6px rgba(160,138,96,.22),
+      0 6px 0 #17713F,
+      0 7px 0 #0C4B2B,
+      0 13px 18px rgba(0,0,0,.66);
+    animation:badgeFloat 5.2s ease-in-out infinite;
+  }
+  .emblem-face{
+    position:absolute;
+    left:6px;right:6px;top:5px;bottom:7px;
+    display:block;
+  }
+  .emblem-face svg{display:block;width:100%;height:100%;}
+
+  .plaque{
+    position:relative;
+    z-index:0;
+    padding:23px 42px 15px;
+    border-radius:15px;
+    background:linear-gradient(180deg,#9C3324 0%, #7B2118 38%, #5C1610 72%, #470F0B 100%);
+    border:1.5px solid #C9A24C;
+    box-shadow:
+      0 0 0 1px rgba(60,10,8,.9),
+      0 5px 0 #350A08,
+      0 10px 20px rgba(0,0,0,.55),
+      0 18px 40px rgba(0,0,0,.35),
+      inset 0 1px 0 rgba(255,224,160,.6),
+      inset 0 -3px 8px rgba(0,0,0,.5),
+      inset 0 0 24px rgba(0,0,0,.3);
+  }
+  /* 金面扫光 */
+  .plaque::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background:linear-gradient(104deg,rgba(255,240,200,0) 34%,rgba(255,242,205,.38) 46%,rgba(255,240,200,0) 58%);
+    background-size:260% 100%;
+    background-position:150% 0;
+    animation:sheenSweep 6.2s ease-in-out infinite;
+  }
+
+  .brand-title{
+    position:relative;
+    display:block;
+    font-size:clamp(34px,10vw,44px);
+    font-weight:800;
+    letter-spacing:.16em;
+    line-height:1.12;
+    white-space:nowrap;
+  }
+  /* 深色立体底座 */
+  .brand-title::before{
+    content:attr(data-text);
+    position:absolute;
+    left:0;
+    top:3px;
+    z-index:0;
+    color:#3B0C06;
+    -webkit-text-stroke:5px #3B0C06;
+    text-shadow:0 3px 6px rgba(0,0,0,.6);
+  }
+  /* 烫金渐变字面 */
+  .brand-title span{
+    position:relative;
+    display:inline-block;
+    z-index:1;
+    padding-left:.16em;
+    background:linear-gradient(180deg,#FFFAE4 0%,#FFE7A6 24%,#E0B45E 50%,#A87C2C 66%,#F3D98F 84%,#C79A3F 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 1px 0 rgba(255,255,255,.3));
+  }
+
+  /* ---------- 按钮组 ---------- */
+  .actions{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    margin-bottom:32px;
+  }
+
+  .btn{
+    position:relative;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:15px;
+    border:none;
+    outline:none;
+    cursor:pointer;
+    font-family:inherit;
+    font-weight:800;
+    text-align:left;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    transition:transform .18s cubic-bezier(.22,.9,.3,1), box-shadow .18s ease, background .18s ease;
+  }
+  .btn:focus-visible{
+    outline:3px solid #FFE7A6;
+    outline-offset:3px;
+  }
+
+  /* ===== 主按钮：翡翠琉璃厚底 ===== */
+  .primary-wrap{
+    position:relative;
+    width:100%;
+  }
+  /* 主按钮金色呼吸光晕 */
+  .primary-wrap::before{
+    content:"";
+    position:absolute;
+    inset:-5px;
+    border-radius:26px;
+    pointer-events:none;
+    box-shadow:0 0 26px 7px rgba(228,192,118,.4);
+    opacity:.5;
+    animation:haloBreathe 3.9s ease-in-out infinite;
+  }
+  .btn-primary{
+    min-height:96px;
+    padding:0 20px;
+    border-radius:22px;
+    color:#FFFDF2;
+    background:linear-gradient(180deg,#6FE29C 0%, #3AB273 20%, #228B57 52%, #16713F 78%, #0E5A31 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(201,162,76,.85),
+      0 7px 0 #06331F,
+      0 6px 10px rgba(0,0,0,.45),
+      0 16px 30px rgba(0,0,0,.5),
+      inset 0 3px 0 rgba(255,255,255,.48),
+      inset 0 -9px 16px rgba(0,0,0,.28);
+    text-shadow:0 2px 3px rgba(0,20,12,.55);
+  }
+  /* 顶部高光弧线 + 半透明白色高光条 */
+  .btn-primary::before{
+    content:"";
+    position:absolute;
+    left:5px;
+    right:5px;
+    top:3px;
+    height:48%;
+    border-radius:18px 18px 60% 60% / 16px 16px 34px 34px;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.82) 0,rgba(255,255,255,.58) 5px,rgba(255,255,255,.12) 15px,rgba(255,255,255,0) 28px),
+      linear-gradient(180deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.06) 58%,rgba(255,255,255,0) 100%);
+    pointer-events:none;
+  }
+  /* 底部内发光 */
+  .btn-primary::after{
+    content:"";
+    position:absolute;
+    left:14%;
+    right:14%;
+    bottom:5px;
+    height:10px;
+    border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,236,180,.26),rgba(255,236,180,0));
+    pointer-events:none;
+  }
+
+  /* ===== 次级按钮：古铜金实心卡片 ===== */
+  .btn-secondary{
+    min-height:76px;
+    padding:0 20px;
+    border-radius:18px;
+    color:#42260A;
+    background:linear-gradient(180deg,#F8EBC8 0%, #E9D5A5 46%, #D3B87F 78%, #C6A96D 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(138,106,42,.9),
+      0 5px 0 #7E5F2A,
+      0 5px 9px rgba(0,0,0,.4),
+      0 13px 24px rgba(0,0,0,.4),
+      inset 0 2px 0 rgba(255,246,220,.62),
+      inset 0 -6px 12px rgba(120,85,30,.26);
+    text-shadow:0 1px 0 rgba(255,255,255,.45);
+  }
+
+  /* 次级按钮顶部暖金高光条（去塑料感） */
+  .btn-secondary::before{
+    content:"";
+    position:absolute;
+    left:6px;
+    right:6px;
+    top:2px;
+    height:20px;
+    border-radius:14px 14px 50% 50% / 11px 11px 13px 13px;
+    background:linear-gradient(180deg,rgba(255,248,220,.45) 0,rgba(255,248,220,.22) 6px,rgba(255,248,220,.05) 14px,rgba(255,248,220,0) 20px);
+    pointer-events:none;
+  }
+
+  .btn:active{transition-duration:.06s;}
+
+  .btn-primary:active{
+    transform:translateY(4px);
+    background:linear-gradient(180deg,#4FC07E 0%, #2E9A63 24%, #1B7A4B 58%, #12603A 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(201,162,76,.85),
+      0 3px 0 #06331F,
+      0 2px 6px rgba(0,0,0,.5),
+      0 4px 10px rgba(0,0,0,.35),
+      inset 0 2px 0 rgba(255,255,255,.28),
+      inset 0 -4px 12px rgba(0,0,0,.42);
+  }
+  .btn-secondary:active{
+    transform:translateY(3px);
+    background:linear-gradient(180deg,#E7D2A0 0%, #D8C08C 50%, #C4A972 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(138,106,42,.9),
+      0 2px 0 #7E5F2A,
+      0 2px 5px rgba(0,0,0,.4),
+      inset 0 1px 0 rgba(255,248,224,.5),
+      inset 0 -3px 8px rgba(120,85,30,.32);
+  }
+
+  .btn-ico{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:46px;
+    height:46px;
+    border-radius:12px;
+  }
+  .btn-primary .btn-ico{
+    background:rgba(4,40,24,.26);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 4px rgba(0,0,0,.3);
+    color:#FFEFC2;
+  }
+  .btn-secondary .btn-ico{
+    background:rgba(255,255,255,.44);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 4px rgba(120,85,30,.18);
+    color:#4A2A0A;
+  }
+
+  .btn-text{
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    min-width:0;
+  }
+  .t-main{
+    font-size:clamp(24px,6.6vw,29px);
+    font-weight:800;
+    letter-spacing:.05em;
+    line-height:1.16;
+  }
+  .btn-secondary .t-main{font-size:clamp(22px,6vw,26px);}
+
+  .t-sub{
+    font-size:16px;
+    font-weight:600;
+    letter-spacing:.04em;
+    line-height:1.2;
+    color:#DFF6E4;
+    text-shadow:0 1px 2px rgba(0,20,12,.6);
+  }
+
+  .btn-arrow{
+    flex:0 0 auto;
+    font-size:30px;
+    line-height:1;
+    font-weight:700;
+    color:rgba(255,248,220,.72);
+  }
+  /* 金色按钮上的深棕箭头 */
+  .btn-secondary .btn-arrow{
+    color:#5B3A12;
+    text-shadow:none;
+    opacity:.92;
+  }
+
+  /* ---------- 牌桌预览卡 ---------- */
+  .table-card{
+    width:100%;
+    perspective:1100px;
+    perspective-origin:50% 18%;
+  }
+
+  .table-frame{
+    position:relative;
+    transform:rotateX(21deg);
+    transform-style:preserve-3d;
+    border-radius:26px;
+    padding:11px;
+    background:
+      linear-gradient(45deg,rgba(201,162,76,0) 45.5%,rgba(240,214,150,.9) 49%,rgba(240,214,150,.9) 51%,rgba(201,162,76,0) 54.5%) no-repeat 0 0 / 44px 44px,
+      linear-gradient(-45deg,rgba(201,162,76,0) 45.5%,rgba(240,214,150,.9) 49%,rgba(240,214,150,.9) 51%,rgba(201,162,76,0) 54.5%) no-repeat 100% 0 / 44px 44px,
+      linear-gradient(-45deg,rgba(201,162,76,0) 45.5%,rgba(240,214,150,.9) 49%,rgba(240,214,150,.9) 51%,rgba(201,162,76,0) 54.5%) no-repeat 0 100% / 44px 44px,
+      linear-gradient(45deg,rgba(201,162,76,0) 45.5%,rgba(240,214,150,.9) 49%,rgba(240,214,150,.9) 51%,rgba(201,162,76,0) 54.5%) no-repeat 100% 100% / 44px 44px,
+      linear-gradient(158deg,#9C3A2C 0%,#7A2419 26%,#52140E 62%,#2E0908 100%);
+    border:1.5px solid #C9A24C;
+    box-shadow:
+      0 0 0 1px rgba(50,8,6,.9),
+      inset 2px 2px 0 rgba(255,214,160,.42),
+      inset -3px -3px 0 rgba(0,0,0,.6),
+      0 22px 38px rgba(0,0,0,.62),
+      0 40px 70px rgba(0,0,0,.32),
+      inset 0 1px 0 rgba(255,220,160,.36),
+      inset 0 -4px 10px rgba(0,0,0,.55);
+  }
+
+  .table-felt{
+    position:relative;
+    height:158px;
+    padding:12px 8px;
+    border-radius:17px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(120% 90% at 50% -10%, #26795A 0%, #17603F 38%, #0D4229 74%, #082F1E 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(201,162,76,.38),
+      inset 0 10px 22px rgba(0,0,0,.55),
+      inset 0 -8px 18px rgba(0,0,0,.45);
+  }
+  /* 绒布织纹 */
+  .table-felt::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 1px,rgba(0,0,0,0) 1px 4px),
+      repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 1px,rgba(0,0,0,0) 1px 4px);
+    pointer-events:none;
+  }
+  /* 桌面顶部高光 */
+  .table-felt::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(70% 44% at 50% 0%, rgba(200,255,220,.16), rgba(200,255,220,0) 72%);
+    pointer-events:none;
+  }
+
+  /* 上下留白：保证抬起/悬浮时阴影不被 overflow:hidden 裁切 */
+  .tile-row{
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:flex-end;
+    gap:11px;
+    padding:20px 2px 22px;
+  }
+
+  /* 立体麻将牌：象牙正面 + 翡翠绿侧厚 */
+  .tile{
+    position:relative;
+    width:54px;
+    height:70px;
+    border-radius:7px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(158deg,#FFFDF4 0%,#F8F1DC 48%,#EDE1C3 82%,#E2D4B0 100%);
+    box-shadow:
+      0 0 0 1px rgba(150,128,86,.55),
+      inset 0 2px 0 rgba(255,255,255,.95),
+      inset 0 -3px 6px rgba(160,138,96,.22),
+      0 6px 0 #17713F,
+      0 7px 0 #0C4B2B,
+      0 13px 16px rgba(0,0,0,.55);
+    transition:transform .28s cubic-bezier(.34,1.35,.5,1), box-shadow .28s ease;
+  }
+  /* 牌面釉光（已减弱，避免盖住牌面点数） */
+  .tile::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    background:linear-gradient(150deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.1) 22%,rgba(255,255,255,0) 42%);
+    pointer-events:none;
+  }
+
+  /* 牌面组件容器 */
+  .tile-face{
+    position:absolute;
+    left:5px;right:5px;top:4px;bottom:7px;
+    z-index:1;
+    display:block;
+    pointer-events:none;
+  }
+  .tile-face svg{display:block;width:100%;height:100%;}
+
+  /* 抬起的那张 */
+  .tile.lift{
+    transform:translateY(-9px);
+    box-shadow:
+      0 0 0 1px rgba(201,162,76,.85),
+      0 0 0 3px rgba(228,192,118,.26),
+      inset 0 2px 0 rgba(255,255,255,.95),
+      inset 0 -3px 6px rgba(160,138,96,.2),
+      0 8px 0 #17713F,
+      0 9px 0 #0C4B2B,
+      0 20px 22px rgba(0,0,0,.6);
+  }
+
+  @media (hover:hover){
+    .btn:hover{transform:translateY(-2px);}
+    .btn-primary:hover{
+      box-shadow:
+        0 0 0 1.5px rgba(228,192,118,1),
+        0 9px 0 #06331F,
+        0 8px 12px rgba(0,0,0,.45),
+        0 20px 34px rgba(0,0,0,.5),
+        inset 0 3px 0 rgba(255,255,255,.55),
+        inset 0 -9px 16px rgba(0,0,0,.28);
+    }
+    .btn-secondary:hover{
+      box-shadow:
+        0 0 0 1.5px rgba(138,106,42,.95),
+        0 7px 0 #7E5F2A,
+        0 7px 11px rgba(0,0,0,.4),
+        0 16px 28px rgba(0,0,0,.4),
+        inset 0 2px 0 rgba(255,246,220,.62),
+        inset 0 -6px 12px rgba(120,85,30,.26);
+    }
+    .sound-toggle:hover{
+      box-shadow:
+        0 0 0 1px rgba(4,20,12,.85),
+        0 5px 0 #061D13,
+        0 10px 16px rgba(0,0,0,.5),
+        inset 0 2px 0 rgba(255,255,255,.28),
+        inset 0 -4px 8px rgba(0,0,0,.28);
+    }
+    .tile:hover{
+      transform:translateY(-11px) scale(1.05);
+      box-shadow:
+        0 0 0 1px rgba(201,162,76,.85),
+        inset 0 2px 0 rgba(255,255,255,.95),
+        inset 0 -3px 6px rgba(160,138,96,.2),
+        0 7px 0 #17713F,
+        0 8px 0 #0C4B2B,
+        0 22px 26px rgba(0,0,0,.62);
+    }
+  }
+
+  /* ================= 动效 ================= */
+  @keyframes haloBreathe{
+    0%,100%{opacity:.5;transform:scale(.96);}
+    50%{opacity:1;transform:scale(1.04);}
+  }
+  @keyframes sheenSweep{
+    0%,62%{background-position:150% 0;}
+    100%{background-position:-60% 0;}
+  }
+  @keyframes badgeFloat{
+    0%,100%{translate:0 0;}
+    50%{translate:0 -5px;}
+  }
+
+  /* 大屏（≥420px）牌桌预览略放大，桌面更饱满 */
+  @media (min-width:420px){
+    .tile{width:58px;height:76px;}
+    .tile-row{gap:13px;}
+  }
+
+  /* 矮屏收紧：只压缩牌桌卡，保住按钮高度与 ≥16px 间距 */
+  @media (max-height:740px){
+    .app{padding-top:20px;padding-bottom:16px;}
+    .brand{margin-bottom:26px;}
+    .emblem{width:54px;height:70px;margin-bottom:-13px;}
+    .plaque{padding:20px 30px 13px;}
+    .brand-title{font-size:clamp(30px,9vw,38px);}
+    .btn-primary{min-height:88px;}
+    .btn-secondary{min-height:68px;}
+    .actions{gap:16px;margin-bottom:22px;}
+    .table-felt{height:132px;padding:10px 8px;}
+    .tile{width:48px;height:62px;}
+    .tile-row{gap:12px;padding:16px 2px 18px;}
+    .btn-ico{width:42px;height:42px;}
+  }
+  @media (max-height:670px){
+    .brand{margin:0 0 16px;}
+    .emblem{width:48px;height:62px;margin-bottom:-12px;}
+    .plaque{padding:17px 26px 11px;}
+    .brand-title{font-size:clamp(30px,8.8vw,36px);}
+    .btn-primary{min-height:88px;}
+    .btn-secondary{min-height:66px;}
+    .actions{gap:16px;margin-bottom:16px;}
+    .table-felt{height:106px;padding:8px;}
+    .table-frame{padding:7px;border-radius:22px;}
+    .tile{width:42px;height:54px;border-radius:6px;}
+    .tile-row{gap:10px;padding:14px 2px 16px;}
+    .tile-face{left:4px;right:4px;top:3px;bottom:6px;}
+  }
+  @media (max-width:360px){
+    .app{padding-left:15px;padding-right:15px;}
+    .emblem{width:56px;height:72px;}
+    .btn-ico{width:42px;height:42px;}
+    .tile-row{gap:8px;}
+    .sound-toggle{right:12px;padding:0 13px 0 10px;font-size:17px;}
+  }
+
+  /* 尊重系统「减少动态效果」 */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation:none !important;
+      transition:none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SVG 共享定义：金线渐变 + 竹节渐变 + 四角国风角花 ===== -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFEFC0"/>
+      <stop offset="0.42" stop-color="#D9B463"/>
+      <stop offset="0.72" stop-color="#9C7A32"/>
+      <stop offset="1" stop-color="#E7C87E"/>
+    </linearGradient>
+
+    <g id="cornerArt" fill="none" stroke="url(#goldLine)" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 内沿双线 -->
+      <path d="M2 2 H162" stroke-width="2.4"/>
+      <path d="M2 2 V162" stroke-width="2.4"/>
+      <path d="M13 13 H146" stroke-width="1" opacity=".75"/>
+      <path d="M13 13 V146" stroke-width="1" opacity=".75"/>
+
+      <!-- 角部大弧（双线） -->
+      <path d="M108 13 A 95 95 0 0 0 13 108" stroke-width="1.5" opacity=".7"/>
+      <path d="M99 20 A 79 79 0 0 0 20 99" stroke-width="1" opacity=".42"/>
+
+      <!-- 弧端云头 -->
+      <path d="M108 13 q9 -1 12 5 q2 5 -4 6 q-5 1 -5 -4" stroke-width="1.4" opacity=".9"/>
+      <path d="M13 108 q-1 9 5 12 q5 2 6 -4 q1 -5 -4 -5" stroke-width="1.4" opacity=".9"/>
+
+      <!-- 角心回纹菱形 -->
+      <path d="M13 13 l14 0 l0 14" stroke-width="1.2" opacity=".55"/>
+      <path d="M24 24 l8 -11 l8 11 l-8 11 z" stroke-width="1.1" opacity=".5"/>
+      <path d="M32 24 l4 -5 l4 5 l-4 5 z" stroke-width=".9" opacity=".38"/>
+
+      <!-- 弧线上的三连点 -->
+      <circle cx="78" cy="17" r="1.8" fill="url(#goldLine)" stroke="none" opacity=".5"/>
+      <circle cx="17" cy="78" r="1.8" fill="url(#goldLine)" stroke="none" opacity=".5"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- 绒布噪点 -->
+  <svg class="noise" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <filter id="feltNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#feltNoise)"/>
+  </svg>
+
+  <!-- 四角角花 -->
+  <svg class="corner tl" viewBox="0 0 165 165" aria-hidden="true"><use href="#cornerArt"/></svg>
+  <svg class="corner tr" viewBox="0 0 165 165" aria-hidden="true"><use href="#cornerArt"/></svg>
+  <svg class="corner bl" viewBox="0 0 165 165" aria-hidden="true"><use href="#cornerArt"/></svg>
+  <svg class="corner br" viewBox="0 0 165 165" aria-hidden="true"><use href="#cornerArt"/></svg>
+
+  <!-- 声音快捷开关 -->
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="声音开关">
+    <span class="snd-ico" aria-hidden="true">🔊</span>
+    <span class="snd-txt">声音：开</span>
+  </button>
+
+  <main class="stage">
+
+    <!-- ========== 匾额标题 ========== -->
+    <header class="brand">
+
+      <!-- 主牌：發（由牌面组件渲染） -->
+      <div class="emblem" aria-hidden="true">
+        <span class="emblem-face" data-tile="fa"></span>
+      </div>
+
+      <div class="plaque">
+        <h1 class="brand-title" data-text="欢乐麻将"><span>欢乐麻将</span></h1>
+      </div>
+    </header>
+
+    <!-- ========== 三个入口 ========== -->
+    <nav class="actions" aria-label="主菜单">
+
+      <div class="primary-wrap">
+      <button class="btn btn-primary" id="startBtn" type="button">
+        <span class="btn-ico">
+          <svg width="30" height="34" viewBox="0 0 30 34" fill="none" aria-hidden="true">
+            <rect x="1.6" y="1.6" width="22.4" height="30.8" rx="4.5" stroke="currentColor" stroke-width="2.4"/>
+            <path d="M27 6.5v21a2 2 0 0 1-2 2h-4" stroke="currentColor" stroke-width="2" opacity=".55"/>
+            <text x="12.8" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" font-family="'Microsoft YaHei',sans-serif">中</text>
+          </svg>
+        </span>
+        <span class="btn-text">
+          <span class="t-main">开始打牌</span>
+        </span>
+        <span class="btn-arrow" aria-hidden="true">›</span>
+      </button>
+      </div>
+
+      <button class="btn btn-secondary" id="settingsBtn" type="button">
+        <span class="btn-ico">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+            <path d="M4.5 9.5h21M4.5 20.5h21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="11.5" cy="9.5" r="3.6" fill="#F8EBC8" stroke="currentColor" stroke-width="2.4"/>
+            <circle cx="19" cy="20.5" r="3.6" fill="#F8EBC8" stroke="currentColor" stroke-width="2.4"/>
+          </svg>
+        </span>
+        <span class="btn-text">
+          <span class="t-main">牌局设置</span>
+        </span>
+        <span class="btn-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <button class="btn btn-secondary" id="rulesBtn" type="button">
+        <span class="btn-ico">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+            <path d="M15 8.5C11.8 5.8 8 5 4.5 5v17c3.5 0 7.3.8 10.5 3.5 3.2-2.7 7-3.5 10.5-3.5V5c-3.5 0-7.3.8-10.5 3.5Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M15 8.5v17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8 11.5h4M18 11.5h4M8 16h4M18 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+          </svg>
+        </span>
+        <span class="btn-text">
+          <span class="t-main">玩法说明</span>
+        </span>
+        <span class="btn-arrow" aria-hidden="true">›</span>
+      </button>
+
+    </nav>
+
+    <!-- ========== 牌桌预览 ========== -->
+    <section class="table-card" aria-label="牌桌预览">
+      <div class="table-frame">
+        <div class="table-felt">
+          <div class="tile-row">
+            <div class="tile"><span class="tile-face" data-tile="zhong"></span></div>
+            <div class="tile"><span class="tile-face" data-tile="fa"></span></div>
+            <div class="tile lift"><span class="tile-face" data-tile="tong9"></span></div>
+            <div class="tile"><span class="tile-face" data-tile="wan1"></span></div>
+            <div class="tile"><span class="tile-face" data-tile="tiao8"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="mj-face.js"></script>
+<script>
+/* ---------- 声音开关：总开关，一键控制 音乐 / 音效 / 语音（mj_music / mj_sfx / mj_voice）---------- */
+(function(){
+  var K_MUSIC = 'mj_music', K_SFX = 'mj_sfx', K_VOICE = 'mj_voice';
+  var btn = document.getElementById('soundToggle');
+  if(!btn) return;
+  var on = localStorage.getItem(K_MUSIC) !== '0' || localStorage.getItem(K_SFX) !== '0' || localStorage.getItem(K_VOICE) !== '0';
+  function paint(){
+    btn.classList.toggle('is-off', !on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.querySelector('.snd-ico').textContent = on ? '🔊' : '🔇';
+    btn.querySelector('.snd-txt').textContent = on ? '声音：开' : '声音：关';
+  }
+  paint();
+  btn.addEventListener('click', function(){
+    on = !on;
+    localStorage.setItem(K_MUSIC, on ? '1' : '0');
+    localStorage.setItem(K_SFX, on ? '1' : '0');
+    localStorage.setItem(K_VOICE, on ? '1' : '0');
+    paint();
+  });
+})();
+
+/* ---------- 开始打牌 → 牌桌 / 玩法说明 / 牌局设置 ---------- */
+(function(){
+  var start = document.getElementById('startBtn');
+  if(start) start.addEventListener('click', function(){
+    location.href = 'table.html';
+  });
+  var rules = document.getElementById('rulesBtn');
+  if(rules) rules.addEventListener('click', function(){
+    location.href = 'rules.html';
+  });
+  var st = document.getElementById('settingsBtn');
+  if(st) st.addEventListener('click', function(){
+    location.href = 'settings.html';
+  });
+  /* PWA：http/https 下注册离线缓存（file:// 直接跳过，避免报错） */
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

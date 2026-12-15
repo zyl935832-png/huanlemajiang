@@ -1,0 +1,17 @@
+{
+  "name": "huanle-mahjong",
+  "version": "1.0.0",
+  "private": true,
+  "description": "欢乐麻将 · 长辈专用无广告单机麻将（Capacitor Android 外壳）",
+  "scripts": {
+    "sync": "cap sync android",
+    "apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

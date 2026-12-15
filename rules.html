@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, viewport-fit=cover">
+<meta name="theme-color" content="#08291B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="欢乐麻将">
+<title>欢乐麻将 · 玩法说明</title>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  /* 真机防误触：禁下拉刷新 / 禁长按选中与系统复制菜单 */
+  html,body{height:100%;-webkit-text-size-adjust:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  body{
+    background:#04120C;
+    color:#F4EBD6;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    justify-content:center;
+  }
+  a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;}
+  button{font-family:inherit;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+
+  /* ============ 外框（与牌桌同一套材质） ============ */
+  .screen{
+    position:relative;
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:0 0 calc(18px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 55% at 50% 12%, #1C5238 0%, rgba(28,82,56,0) 62%),
+      radial-gradient(90% 50% at 50% 100%, #16422E 0%, rgba(22,66,46,0) 60%),
+      linear-gradient(178deg,#123A28 0%, #0B2A1C 48%, #061710 100%);
+    box-shadow:
+      inset 0 0 0 1px #8A3626,
+      inset 0 0 0 3px #C9A24C,
+      inset 0 0 0 4px #3A0C08,
+      inset 0 0 70px rgba(0,0,0,.55);
+    isolation:isolate;
+  }
+  .screen::before{
+    content:"";
+    position:absolute;inset:0;pointer-events:none;z-index:0;
+    box-shadow:inset 0 0 0 6px rgba(0,0,0,.18), inset 0 0 120px rgba(0,0,0,.35);
+  }
+
+  .page{position:relative;z-index:1;padding:10px 10px 0;display:flex;flex-direction:column;gap:12px;}
+
+  /* ============ 顶部标题 ============ */
+  .hero{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:2px 2px 0;
+  }
+  .back{
+    flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:56px;min-height:44px;
+    padding:0 12px;
+    border-radius:12px;
+    border:1px solid rgba(201,162,76,.55);
+    background:linear-gradient(180deg,rgba(255,244,214,.16),rgba(0,0,0,.24));
+    color:#FFE9B0;font-size:17px;font-weight:700;
+    box-shadow:0 2px 0 rgba(0,0,0,.45);
+  }
+  .title{
+    flex:1 1 auto;
+    text-align:center;
+    font-size:30px;
+    font-weight:900;
+    letter-spacing:.10em;
+    color:#FFE7A6;
+    text-shadow:0 2px 0 #4A0F08,0 0 18px rgba(255,215,119,.35);
+  }
+  .hero-sp{flex:0 0 56px;}
+
+  .lead{
+    margin:2px 2px 0;
+    padding:12px 14px;
+    border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,246,222,.96),rgba(244,232,204,.94));
+    border:1.5px solid #C9A24C;
+    box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.9);
+    color:#33240F;
+    font-size:20px;
+    line-height:1.6;
+    font-weight:600;
+  }
+  .lead b{color:#A5120B;font-size:21px;}
+
+  /* ============ 卡片 ============ */
+  .card{
+    position:relative;
+    padding:16px 15px 15px;
+    border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,250,236,.97),rgba(242,231,205,.96));
+    border:1.5px solid #CFB586;
+    box-shadow:0 5px 14px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.85);
+    color:#2C2114;
+  }
+  .card h2{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:25px;
+    font-weight:900;
+    color:#8C2A28;
+    letter-spacing:.02em;
+    line-height:1.25;
+    margin-bottom:10px;
+  }
+  .card h2 i{
+    flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;
+    border-radius:50%;
+    font-style:normal;
+    font-size:20px;
+    font-weight:900;
+    color:#2A1A05;
+    background:linear-gradient(160deg,#F6DE9E,#C9A24C 62%,#9C7A32);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 4px rgba(0,0,0,.28);
+  }
+  .card p{
+    font-size:21px;
+    line-height:1.62;
+    font-weight:600;
+    color:#33240F;
+  }
+  .card p + p{margin-top:9px;}
+  .card p b{color:#A5120B;}
+  .card .note{
+    margin-top:10px;
+    font-size:19px;
+    color:#6A5330;
+    font-weight:600;
+  }
+  .card .note::before{content:"· ";color:#B48A2E;font-weight:900;}
+
+  ul.defs{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+  ul.defs li{
+    font-size:20px;
+    line-height:1.55;
+    font-weight:600;
+    color:#33240F;
+    padding-left:14px;
+    position:relative;
+  }
+  ul.defs li::before{
+    content:"";
+    position:absolute;left:0;top:10px;
+    width:7px;height:7px;border-radius:2px;
+    background:#B48A2E;
+    transform:rotate(45deg);
+  }
+  ul.defs b{color:#0E6B3C;}
+
+  /* ============ 牌面演示 ============ */
+  .demo{
+    margin:11px 0 4px;
+    padding:12px 10px;
+    border-radius:12px;
+    background:linear-gradient(180deg,#14442F,#0A2C1E);
+    border:1px solid rgba(201,162,76,.45);
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.45);
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:10px 9px;
+  }
+  .grp{
+    display:inline-flex;
+    gap:3px;
+    padding:3px;
+    border-radius:8px;
+    background:rgba(0,0,0,.22);
+  }
+  .grp.hi{background:rgba(255,215,119,.20);box-shadow:0 0 0 1.5px rgba(255,215,119,.7);}
+  .dt{
+    display:block;
+    width:40px;height:53px;
+    border-radius:4px;
+    background:linear-gradient(158deg,#FFFDF4,#EFE3C6);
+    box-shadow:0 2px 0 rgba(0,0,0,.45),0 3px 6px rgba(0,0,0,.3);
+    overflow:hidden;
+  }
+  .dt svg{display:block;width:100%;height:100%;}
+  .dt.sm{width:32px;height:43px;}
+  .tag{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:0 10px;
+    height:34px;
+    border-radius:17px;
+    font-size:19px;
+    font-weight:900;
+    letter-spacing:.06em;
+    color:#FFFDF2;
+    background:linear-gradient(180deg,#F8EBC8,#DFC58B 46%,#C6A96D);
+    color:#42260A;
+    box-shadow:0 2px 0 #7E5F2A,inset 0 1px 0 rgba(255,248,220,.7);
+  }
+  .tag.red{
+    background:linear-gradient(180deg,#FF7A62,#D3271B 45%,#A5120B);
+    color:#FFF6E0;
+    box-shadow:0 2px 0 #6B0A06,0 0 14px rgba(255,120,80,.45),inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .tag.green{
+    background:linear-gradient(180deg,#6FE29C,#2E9A63 40%,#16713F);
+    color:#FFFDF2;
+    box-shadow:0 2px 0 #06331F,inset 0 1px 0 rgba(255,255,255,.4);
+  }
+
+  /* ============ 番型表 ============ */
+  .fan-list{margin-top:4px;display:flex;flex-direction:column;gap:7px;}
+  .fan-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 11px;
+    border-radius:11px;
+    background:rgba(201,162,76,.14);
+    border:1px solid rgba(180,138,46,.42);
+  }
+  .fan-row .fn{font-size:21px;font-weight:800;color:#5C3A10;flex:1 1 auto;}
+  .fan-row .fv{
+    font-size:20px;font-weight:900;color:#A5120B;
+    background:rgba(255,255,255,.55);
+    border-radius:8px;
+    padding:2px 9px;
+  }
+
+  /* ============ 底部按钮 ============ */
+  .foot{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:4px;
+    padding:0 1px;
+  }
+  .btn-primary{
+    display:flex;align-items:center;justify-content:center;
+    min-height:68px;
+    border-radius:16px;
+    font-size:26px;
+    font-weight:900;
+    letter-spacing:.08em;
+    color:#FFFDF2;
+    background:linear-gradient(180deg,#6FE29C 0%,#2E9A63 34%,#16713F 78%,#0E5A31 100%);
+    box-shadow:0 0 0 1.5px rgba(201,162,76,.85),0 5px 0 #06331F,0 10px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.45);
+    text-shadow:0 2px 3px rgba(0,20,12,.55);
+  }
+  .btn-primary:active{transform:translateY(3px);box-shadow:0 0 0 1.5px rgba(201,162,76,.85),0 2px 0 #06331F,0 4px 10px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.4);}
+  .btn-ghost{
+    display:flex;align-items:center;justify-content:center;
+    min-height:56px;
+    border-radius:14px;
+    font-size:21px;
+    font-weight:800;
+    color:#FFE9B0;
+    background:linear-gradient(180deg,rgba(255,244,214,.14),rgba(0,0,0,.26));
+    border:1.5px solid rgba(201,162,76,.6);
+    box-shadow:0 3px 0 rgba(0,0,0,.42),inset 0 1px 0 rgba(255,248,220,.18);
+  }
+  .btn-ghost:active{transform:translateY(2px);}
+  .foot .hint{
+    text-align:center;
+    font-size:16px;
+    color:rgba(255,240,200,.62);
+    padding:2px 0 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="page">
+
+    <header class="hero">
+      <a class="back" href="index.html">‹ 返回</a>
+      <h1 class="title">玩法说明</h1>
+      <span class="hero-sp"></span>
+    </header>
+
+    <p class="lead">4 个人轮流摸牌、打牌，<b>谁先把手里的牌凑成「4 组 + 1 对」，谁就胡牌。</b></p>
+
+    <!-- 1 -->
+    <section class="card">
+      <h2><i>1</i>一手牌长什么样</h2>
+      <p>每人 13 张牌，轮到你时再摸 1 张。凑够 <b>4 组</b> 加 <b>1 对</b>，就是胡了。</p>
+      <div class="demo">
+        <span class="grp"><span class="dt" data-tile="wan1"></span><span class="dt" data-tile="wan2"></span><span class="dt" data-tile="wan3"></span></span>
+        <span class="grp"><span class="dt" data-tile="zhong"></span><span class="dt" data-tile="zhong"></span><span class="dt" data-tile="zhong"></span></span>
+        <span class="grp"><span class="dt" data-tile="tong5"></span><span class="dt" data-tile="tong6"></span><span class="dt" data-tile="tong7"></span></span>
+        <span class="grp"><span class="dt" data-tile="dong"></span><span class="dt" data-tile="dong"></span><span class="dt" data-tile="dong"></span></span>
+        <span class="grp hi"><span class="dt" data-tile="fa"></span><span class="dt" data-tile="fa"></span></span>
+      </div>
+      <ul class="defs">
+        <li><b>顺子</b>：三张连着的，比如 一二三萬</li>
+        <li><b>刻子</b>：三张一模一样的，比如 中中中</li>
+        <li><b>将</b>：最后那一对，两张一样做「眼睛」（上图的金框）</li>
+      </ul>
+    </section>
+
+    <!-- 2 碰 -->
+    <section class="card">
+      <h2><i>2</i>碰：手里有两张一样的</h2>
+      <p>别人打出一张牌，你手里正好有 <b>两张一样的</b>，就可以点「碰」。</p>
+      <div class="demo">
+        <span class="grp"><span class="dt" data-tile="tong3"></span><span class="dt" data-tile="tong3"></span></span>
+        <span class="tag">碰</span>
+        <span class="grp hi"><span class="dt" data-tile="tong3"></span><span class="dt" data-tile="tong3"></span><span class="dt" data-tile="tong3"></span></span>
+      </div>
+      <p class="note">碰完这 3 张要亮在桌面上，然后你再打一张出去。碰了以后就不能再摸牌，直接轮到你打。</p>
+    </section>
+
+    <!-- 3 杠 -->
+    <section class="card">
+      <h2><i>3</i>杠：手里有三张一样的</h2>
+      <p><b>明杠</b>：别人打出一张，你手里正好有 3 张一样的。</p>
+      <p><b>暗杠</b>：你自己摸到了第 4 张。</p>
+      <div class="demo">
+        <span class="grp"><span class="dt" data-tile="dong"></span><span class="dt" data-tile="dong"></span><span class="dt" data-tile="dong"></span></span>
+        <span class="tag green">杠</span>
+        <span class="grp hi"><span class="dt" data-tile="dong"></span><span class="dt" data-tile="dong"></span><span class="dt" data-tile="dong"></span><span class="dt" data-tile="dong"></span></span>
+      </div>
+      <p class="note">杠完能多摸一张牌，等于多一次机会。不确定要不要杠，就点「过」，什么都没发生。</p>
+    </section>
+
+    <!-- 4 胡 -->
+    <section class="card">
+      <h2><i>4</i>胡：凑齐就赢</h2>
+      <p><b>自摸</b>：自己摸到要的那张牌 —— 另外三家都输给你。</p>
+      <p><b>点炮</b>：别人打出你要的那张牌 —— 只有他一家输给你。</p>
+      <div class="demo">
+        <span class="grp"><span class="dt" data-tile="tiao2"></span><span class="dt" data-tile="tiao3"></span><span class="dt" data-tile="tiao4"></span></span>
+        <span class="grp"><span class="dt" data-tile="xi"></span><span class="dt" data-tile="xi"></span><span class="dt" data-tile="xi"></span></span>
+        <span class="grp"><span class="dt" data-tile="wan7"></span><span class="dt" data-tile="wan8"></span><span class="dt" data-tile="wan9"></span></span>
+        <span class="grp"><span class="dt" data-tile="tong1"></span><span class="dt" data-tile="tong1"></span><span class="dt" data-tile="tong1"></span></span>
+        <span class="grp hi"><span class="dt" data-tile="zhong"></span><span class="dt" data-tile="zhong"></span></span>
+      </div>
+      <p class="note">一局只胡一次。胡了以后弹出结算面板，点「再来一局」就能接着打。</p>
+    </section>
+
+    <!-- 5 番型 -->
+    <section class="card">
+      <h2><i>5</i>牌型越大，赢的越多</h2>
+      <div class="fan-list">
+        <div class="fan-row"><span class="fn">平胡（普通胡牌）</span><span class="fv">1 番</span></div>
+        <div class="fan-row"><span class="fn">自摸（自己摸到）</span><span class="fv">+1 番</span></div>
+        <div class="fan-row"><span class="fn">七对（七个对子）</span><span class="fv">+2 番</span></div>
+        <div class="fan-row"><span class="fn">碰碰胡（全是刻子）</span><span class="fv">+2 番</span></div>
+        <div class="fan-row"><span class="fn">清一色（只有一种花色）</span><span class="fv">+2 番</span></div>
+      </div>
+      <p class="note">默认 1 番 = 1 分，可在「牌局设置」里改成 2 分或 5 分。自摸时三家都给你，点炮时只有放炮那一家给你。</p>
+    </section>
+
+    <!-- 6 小提醒 -->
+    <section class="card">
+      <h2><i>?</i>四个小提醒</h2>
+      <ul class="defs">
+        <li>点一下牌会<b>抬起来</b>，再点一下才真的打出去，不怕手抖。</li>
+        <li>中间那个圆圈亮着金边，就是<b>现在轮到谁</b>出牌。</li>
+        <li>刚打出的那张牌会<b>放大 + 金圈</b>，一眼就能看见。</li>
+        <li>听牌时手牌上方会写「已听牌，可胡：XX」，不用自己算。</li>
+      </ul>
+    </section>
+
+    <div class="foot">
+      <a class="btn-primary" href="table.html">知道了，去打牌</a>
+      <a class="btn-ghost" href="index.html">返回主页</a>
+      <p class="hint">不联网 · 不收费 · 没有广告</p>
+    </div>
+
+  </div>
+</div>
+
+<script src="mj-face.js"></script>
+</body>
+</html>
