@@ -40,7 +40,8 @@ jobs:
         run: |
           mkdir -p www
           cp index.html table.html rules.html settings.html www/
-          cp mj-face.js manifest.json sw.js icon-192.png icon-512.png www/
+          cp mj-face.js manifest.json sw.js www/
+          cp icon-192.png icon-512.png icon-foreground-512.png www/
           if [ -d audio ]; then cp -r audio www/; fi
           echo "--- www/ ---"
           ls -la www
@@ -52,6 +53,80 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Lock landscape orientation in AndroidManifest
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text(encoding='utf-8')
+          if 'screenOrientation' not in s:
+              new, n = re.subn(
+                  r'(<activity\b[^>]*?android:name="\.MainActivity")',
+                  r'\1\n            android:screenOrientation="sensorLandscape"',
+                  s, count=1)
+              assert n == 1, 'MainActivity not found in AndroidManifest.xml'
+              s = new
+              p.write_text(s, encoding='utf-8')
+          print('--- AndroidManifest.xml (activity) ---')
+          for line in s.splitlines():
+              if 'MainActivity' in line or 'screenOrientation' in line or 'configChanges' in line:
+                  print(line)
+          assert 'android:screenOrientation="sensorLandscape"' in s
+          PY
+
+      - name: Replace launcher icons with 欢乐麻将 icon
+        run: |
+          python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          import pathlib, re
+          from PIL import Image, ImageDraw
+
+          res = pathlib.Path('android/app/src/main/res')
+          icon = Image.open('icon-512.png').convert('RGBA')
+          fg512 = Image.open('icon-foreground-512.png').convert('RGBA')
+
+          DENS = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+
+          def rounded(im, s, r):
+              ss = 4
+              mask = Image.new('L', (s * ss, s * ss), 0)
+              ImageDraw.Draw(mask).rounded_rectangle(
+                  (0, 0, s * ss - 1, s * ss - 1), radius=r * ss, fill=255)
+              mask = mask.resize((s, s), Image.LANCZOS)
+              out = Image.new('RGBA', (s, s), (0, 0, 0, 0))
+              out.paste(im, (0, 0), mask)
+              return out
+
+          def circle(im, s):
+              ss = 4
+              mask = Image.new('L', (s * ss, s * ss), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, s * ss - 1, s * ss - 1), fill=255)
+              mask = mask.resize((s, s), Image.LANCZOS)
+              out = Image.new('RGBA', (s, s), (0, 0, 0, 0))
+              out.paste(im, (0, 0), mask)
+              return out
+
+          for name, s in DENS.items():
+              d = res / ('mipmap-' + name)
+              d.mkdir(parents=True, exist_ok=True)
+              base = icon.resize((s, s), Image.LANCZOS)
+              rounded(base, s, max(2, round(s * 0.22))).save(d / 'ic_launcher.png', optimize=True)
+              circle(base, s).save(d / 'ic_launcher_round.png', optimize=True)
+              c = round(s * 2.25)
+              canvas = Image.new('RGBA', (c, c), (0, 0, 0, 0))
+              k = round(c * 0.86)
+              fg_k = fg512.resize((k, k), Image.LANCZOS)
+              canvas.paste(fg_k, ((c - k) // 2, (c - k) // 2), fg_k)
+              canvas.save(d / 'ic_launcher_foreground.png', optimize=True)
+              print(name, '->', s, 'px / foreground', c, 'px')
+
+          bg = res / 'values' / 'ic_launcher_background.xml'
+          if bg.exists():
+              s = bg.read_text(encoding='utf-8')
+              s2 = re.sub(r'(<color name="ic_launcher_background">).*?(</color>)', r'\g<1>#0B4A34\g<2>', s)
+              bg.write_text(s2, encoding='utf-8')
+          PY
 
       - name: Build debug APK
         run: |
