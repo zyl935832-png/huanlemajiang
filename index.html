@@ -12,10 +12,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="欢乐麻将">
 <title>欢乐麻将</title>
+<script>/* 冷启动才播开屏：同一次会话内从设置/规则页返回，直接显示主菜单，不重播 */
+try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentElement.className += ' no-splash'; } catch (e) {}</script>
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
   /* 真机防误触：禁下拉刷新 / 禁长按选中与系统复制菜单 */
-  html,body{height:100%;-webkit-text-size-adjust:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  html{background:#04140D;height:100%;}
+  html,body{height:100%;width:100%;margin:0;background-color:#04140D;-webkit-text-size-adjust:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   body{
     background:#04140D;
     color:#F4EBD6;
@@ -32,6 +35,7 @@
     width:100%;
     height:100vh;
     height:100dvh;
+    background-color:#0B3324;
     overflow:hidden;
     isolation:isolate;
     background:
@@ -320,6 +324,10 @@
     transition:opacity .25s ease, visibility .25s ease;
   }
   .splash.hide{opacity:0;visibility:hidden;pointer-events:none;}
+  /* 深玉绿底色兜底：任何安全区/刘海缝隙都不会露出系统白底 */
+  .app{background-color:#0B3324;}
+  /* 非冷启动（从设置/规则页返回）：首帧就不显示开屏 */
+  .no-splash .splash{display:none !important;}
   .splash::before{
     content:"";position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(circle at 50% 50%, rgba(255,214,130,.14), rgba(255,214,130,0) 58%);
@@ -652,11 +660,16 @@
     }
     speak();
   }
-  window.addEventListener('load', function(){ setTimeout(tryPlay, 80); });
-
   /* 点击任意位置：跳过启动画面 + 解锁音频补播 */
   var splash = document.getElementById('splash');
   var done = false;
+  /* 开屏只在「冷启动」播一次：同一次会话里从设置 / 规则页返回时直接显示主菜单 */
+  var warm = false;
+  try {
+    warm = sessionStorage.getItem('mj_splash_seen') === '1';
+    sessionStorage.setItem('mj_splash_seen', '1');
+  } catch(e){}
+
   function hideSplash(){
     if (done) return; done = true;
     var c = getCtx();
@@ -665,19 +678,29 @@
     splash.classList.add('hide');
     setTimeout(function(){ splash.hidden = true; }, 300);
   }
-  splash.addEventListener('click', hideSplash);
-  splash.addEventListener('touchstart', function(){ if (done) return; }, { passive: true });
+
+  if (warm) {
+    /* 返回主界面：不重播开屏动画 / 开机语音 */
+    done = true;
+    splash.hidden = true;
+    splash.classList.add('hide');
+    document.documentElement.classList.add('no-splash');
+  } else {
+    window.addEventListener('load', function(){ setTimeout(tryPlay, 80); });
+    splash.addEventListener('click', hideSplash);
+    splash.addEventListener('touchstart', function(){ if (done) return; }, { passive: true });
+    /* 约 1.2 秒自动关闭（保留点击跳过） */
+    setTimeout(hideSplash, 1200);
+  }
   /* 首次手势兜底解锁（有些 WebView 只认 pointerdown） */
   ['pointerdown','keydown'].forEach(function(ev){
     document.addEventListener(ev, function once(){
       var c = getCtx();
-      if (c && c.state === 'suspended') { try { c.resume().then(chime); } catch(e){} }
-      if (!spoken || !chimePlayed) tryPlay();
+      if (c && c.state === 'suspended') { try { c.resume().then(function(){ if (!warm) chime(); }); } catch(e){} }
+      if (!warm && (!spoken || !chimePlayed)) tryPlay();
       document.removeEventListener(ev, once);
     }, { passive: true });
   });
-  /* 约 1.2 秒自动关闭（保留点击跳过） */
-  setTimeout(hideSplash, 1200);
 })();
 
 /* ---------- 页面跳转 ---------- */

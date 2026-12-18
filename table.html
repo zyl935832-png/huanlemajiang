@@ -15,7 +15,8 @@
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
   /* 真机防误触：禁下拉刷新 / 禁长按选中与系统复制菜单 */
-  html,body{height:100%;-webkit-text-size-adjust:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  html{background:#04120C;height:100%;}
+  html,body{height:100%;width:100%;margin:0;background-color:#04120C;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   body{
     background:#04120C;
     color:#F4EBD6;
@@ -45,6 +46,7 @@
     position:relative;
     width:100%;
     max-width:1000px;
+    background-color:#0B3A28;
     height:100vh;
     height:100dvh;
     padding:
@@ -76,6 +78,8 @@
     isolation:isolate;
     overflow:hidden;
   }
+  /* 深玉绿底色兜底：任何安全区/刘海缝隙都不会露出系统白底 */
+  .screen{background-color:#0B3A28;}
   /* 绒布纤维噪点 */
   .noise{
     position:absolute;inset:0;width:100%;height:100%;z-index:0;
@@ -116,6 +120,12 @@
   }
   .round b{color:#FFFDF2;font-size:17px;font-variant-numeric:tabular-nums;}
   .round .clock b{color:#FFE39A;}
+  /* 顶栏层次：第 X 局 / 用时更突出；剩余牌数略小、降低对比，不抢视线 */
+  .round .pill.lap{font-size:16px;}
+  .round .pill.lap b{font-size:19px;}
+  .round .pill.clock b{font-size:18px;}
+  .round .pill.wall{opacity:.72;border-color:rgba(201,162,76,.26);background:rgba(3,24,16,.34);}
+  .round .pill.wall b{font-size:13.5px;color:#CFC3A6;font-weight:800;}
   .snd-btn{
     flex:0 0 32px;width:32px;height:32px;border-radius:10px;
     border:1px solid rgba(201,162,76,.6);
@@ -179,11 +189,11 @@
       inset 0 0 42px rgba(0,0,0,.36),
       0 8px 22px rgba(0,0,0,.28);
   }
-  .tcorner{position:absolute;z-index:1;width:32px;height:32px;pointer-events:none;opacity:.68;}
-  .tcorner.tl{left:12px;top:10px;}
-  .tcorner.tr{right:12px;top:10px;transform:scaleX(-1);}
-  .tcorner.bl{left:12px;bottom:10px;transform:scaleY(-1);}
-  .tcorner.br{right:12px;bottom:10px;transform:scale(-1,-1);}
+  .tcorner{position:absolute;z-index:1;width:24px;height:24px;pointer-events:none;opacity:.62;}
+  .tcorner.tl{left:8px;top:8px;}
+  .tcorner.tr{right:8px;top:8px;transform:scaleX(-1);}
+  .tcorner.bl{left:8px;bottom:8px;transform:scaleY(-1);}
+  .tcorner.br{right:8px;bottom:8px;transform:scale(-1,-1);}
 
   /* ================= 头像 + 金币积分角标 ================= */
   .person{position:relative;display:inline-flex;flex:0 0 auto;}
@@ -309,6 +319,8 @@
     box-shadow:inset 0 1px 9px rgba(0,0,0,.32);
     overflow:hidden;
   }
+  /* 牌多时由 JS 写入 --cw/--ch 等比缩小，或折成两行（wrap2），保证最左最右一张都完整可见 */
+  .river.wrap2{flex-wrap:wrap;height:auto;align-content:center;row-gap:2px;}
   .river:empty::after{
     content:"出牌区";position:absolute;inset:0;
     display:flex;align-items:center;justify-content:center;
@@ -333,32 +345,35 @@
   }
   /* 对家（上）牌河：单行大牌，最新在最右（靠近中央） */
   .river-top{
+    --cw:var(--rtw);--ch:var(--rth);
     position:absolute;left:50%;transform:translateX(-50%);
     bottom:calc(100% - var(--cy) + var(--wind)/2 + 3px);
-    width:min(54vw, 420px);height:calc(var(--rth) + 4px);
+    width:min(58vw, 440px);height:calc(var(--ch) + 4px);
     display:flex;flex-wrap:nowrap;flex-direction:row-reverse;align-items:center;gap:2px;
     justify-content:flex-start;
   }
-  .river-top .throw{width:var(--rtw);height:var(--rth);}
+  .river-top .throw{width:var(--cw);height:var(--ch);}
   .river-top.center,.river-bottom.center{justify-content:center;}
   /* 我（底部）牌河：单行大牌、向左右展开，最新在最右 */
   .river-bottom{
+    --cw:var(--rbw);--ch:var(--rbh);
     position:absolute;left:50%;transform:translateX(-50%);
     top:calc(var(--cy) + var(--wind)/2 + 3px);
-    width:min(64vw, 520px);height:calc(var(--rbh) + 4px);
+    width:min(64vw, 540px);height:calc(var(--ch) + 4px);
     display:flex;flex-wrap:nowrap;flex-direction:row-reverse;align-items:center;gap:2px;
     justify-content:flex-start;
   }
-  .river-bottom .throw{width:var(--rbw);height:var(--rbh);}
+  .river-bottom .throw{width:var(--cw);height:var(--ch);}
   /* 左右两家牌河：横排大牌，最新紧贴中央风圈，向两侧展开 */
   .river-left,.river-right{
+    --cw:var(--rsw);--ch:var(--rsh);
     position:absolute;top:var(--cy);transform:translateY(-50%);
-    width:min(214px, calc(50vw - 150px));height:calc(var(--rsh) + 4px);
+    width:min(248px, calc(50vw - 142px));height:calc(var(--ch) + 4px);
     display:flex;flex-wrap:nowrap;align-items:center;gap:2px;
   }
   .river-left{right:calc(50% + var(--wind)/2 + 8px);flex-direction:row-reverse;justify-content:flex-start;}
   .river-right{left:calc(50% + var(--wind)/2 + 8px);justify-content:flex-start;}
-  .river-left .throw,.river-right .throw{width:var(--rsw);height:var(--rsh);}
+  .river-left .throw,.river-right .throw{width:var(--cw);height:var(--ch);}
 
   /* ================= 中央风圈 ================= */
   .wind{
@@ -793,6 +808,111 @@
   }
   .rule-ok:active{transform:translateY(3px);}
 
+  /* ================= 桌面牌墙：4 排立体绿色牌背（随剩余牌数扣减） ================= */
+  .walls{position:absolute;inset:0;z-index:1;pointer-events:none;--wbw:clamp(4.4px, 1.36vh, 6px);}
+  .wall-stack{position:absolute;display:flex;flex-wrap:wrap;align-content:flex-start;gap:1px;opacity:.96;}
+  .wall-stack.tl{left:36px;top:5px;}
+  .wall-stack.tr{right:36px;top:5px;}
+  .wall-stack.bl{left:36px;bottom:5px;}
+  .wall-stack.br{right:36px;bottom:5px;}
+  .wall-stack .wb{
+    display:block;flex:0 0 auto;width:var(--wbw);height:calc(var(--wbw) * 1.24);border-radius:1.5px;
+    background:linear-gradient(158deg,#4BD3A4 0%,#1F9A66 42%,#0E6B45 78%,#084A2F 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.52),inset -1px 0 0 rgba(0,0,0,.36),inset 0 -1px 0 rgba(0,0,0,.36),0 1px 1px rgba(0,0,0,.55);
+  }
+
+  /* ================= 开局中央 3-2-1 倒计时 ================= */
+  .start-count{
+    position:fixed;inset:0;z-index:86;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(4,22,15,.5) 0%, rgba(4,22,15,.2) 52%, rgba(4,22,15,0) 78%);
+  }
+  .sc-num{
+    font-size:clamp(78px,31vh,150px);font-weight:900;line-height:1;letter-spacing:.02em;
+    color:#FFF6D8;font-variant-numeric:tabular-nums;
+    text-shadow:0 5px 0 #0A3322,0 10px 22px rgba(0,0,0,.65),0 0 34px rgba(255,215,119,.75);
+    -webkit-text-stroke:2.5px #C9A24C;
+    animation:countPop .52s cubic-bezier(.16,1.5,.3,1) both;
+  }
+  .sc-num.go{
+    font-size:clamp(56px,21vh,104px);letter-spacing:.1em;
+    color:#FFE08A;
+    background:linear-gradient(180deg,#FFFBE6 0%,#FFE08A 46%,#E7A92C 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    -webkit-text-stroke:0;
+    filter:drop-shadow(0 4px 0 #7A4A0C) drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,215,119,.6));
+  }
+  @keyframes countPop{0%{opacity:0;transform:scale(2.1);}62%{opacity:1;transform:scale(.92);}100%{opacity:1;transform:scale(1);}}
+
+  /* ================= 摇骰子 ================= */
+  .dice-box{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:85;
+    display:flex;flex-direction:column;align-items:center;gap:9px;
+    padding:13px 20px 11px;border-radius:22px;pointer-events:none;
+    background:radial-gradient(circle at 50% 34%, rgba(16,74,52,.9), rgba(4,24,17,.94));
+    border:2px solid rgba(226,190,110,.82);
+    box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,240,200,.22),0 0 26px rgba(255,215,119,.25);
+  }
+  .dice-row{display:flex;gap:14px;}
+  .die{
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5%;padding:11%;
+    width:clamp(38px,10.5vh,56px);aspect-ratio:1;border-radius:9px;
+    background:linear-gradient(152deg,#FFFEF8 0%,#F7EFD9 58%,#DFD0AC 100%);
+    box-shadow:0 0 0 2px rgba(201,162,76,.85),0 4px 0 #A8874A,0 9px 14px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.95),inset -2px -2px 0 rgba(160,130,70,.35);
+  }
+  .die .pip{border-radius:50%;background:#1F2B25;transform:scale(.32);opacity:0;}
+  .die .pip.on{opacity:1;transform:scale(1);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 1px 1px rgba(0,0,0,.4);}
+  .die .pip.on.red{background:#D3271B;}
+  .die.rolling{animation:diceShake .24s linear infinite;}
+  @keyframes diceShake{0%,100%{transform:rotate(-6deg) translateY(0);}25%{transform:rotate(7deg) translateY(-5px);}50%{transform:rotate(-4deg) translateY(3px);}75%{transform:rotate(8deg) translateY(-3px);}}
+  .dice-hint{font-size:clamp(14px,4vh,18px);font-weight:900;color:#FFE9B0;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);}
+  .dice-hint b{font-size:1.22em;color:#FFD34F;margin:0 1px;}
+  .seat-top.dice-pick,.seat-side.dice-pick{animation:pickPulse .5s ease-in-out infinite;z-index:8;}
+  .seat-top.dice-pick{border-color:#FFD777;box-shadow:0 0 0 2px rgba(255,215,119,.6),0 0 24px 6px rgba(255,215,119,.65),0 6px 14px rgba(0,0,0,.36);}
+  .seat-side.dice-pick{border-color:#FFD777;box-shadow:0 0 0 2px rgba(255,215,119,.6),0 0 24px 6px rgba(255,215,119,.65),0 6px 14px rgba(0,0,0,.36);}
+  .me-bar.dice-pick .av{box-shadow:0 0 0 2.5px #FFD777,0 0 18px 6px rgba(255,215,119,.8),0 3px 6px rgba(0,0,0,.5);}
+  .me-bar.dice-pick .me-name{color:#FFD34F;}
+  @keyframes pickPulse{0%,100%{filter:brightness(1);}50%{filter:brightness(1.22);}}
+
+  /* ================= 碰 / 明杠 / 暗杠 / 胡了 / 自摸 专属印章特效 ================= */
+  .fx-layer{position:fixed;inset:0;z-index:66;pointer-events:none;overflow:hidden;display:none;}
+  .fx-layer.show{display:block;}
+  .fx-back{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%, rgba(255,244,214,.26), rgba(255,244,214,0) 62%);animation:fxFlash .55s ease-out forwards;}
+  @keyframes fxFlash{0%{opacity:0;}20%{opacity:1;}100%{opacity:0;}}
+  .fx-stamp{
+    position:absolute;left:50%;top:44%;display:inline-block;
+    padding:4px 24px 6px;border-radius:18px;border:5px solid currentColor;
+    font-size:clamp(50px,16vh,88px);font-weight:900;line-height:1.05;letter-spacing:.1em;white-space:nowrap;
+    transform:translate(-50%,-50%) rotate(-7deg);
+    box-shadow:0 0 0 3px rgba(0,0,0,.28),inset 0 0 0 3px currentColor,inset 0 2px 0 rgba(255,255,255,.45),0 14px 36px rgba(0,0,0,.6);
+    animation:stampIn .4s cubic-bezier(.16,1.45,.3,1) both, stampOut .32s ease-in 1.02s forwards;
+  }
+  .fx-stamp.k-peng{background:linear-gradient(180deg,#FFF3C4 0%,#F7CE5E 46%,#D2921E 100%);color:#A5120B;border-color:#FFF6D8;text-shadow:0 2px 0 rgba(255,255,255,.55);}
+  .fx-stamp.k-minggang{background:linear-gradient(180deg,#FF8A62 0%,#D3271B 52%,#9A0F07 100%);color:#FFE9A8;border-color:#FFD777;text-shadow:0 2px 4px rgba(60,0,0,.65);}
+  .fx-stamp.k-angang{background:linear-gradient(180deg,#8CF0B4 0%,#20A05F 52%,#0B6B3B 100%);color:#FFF3C4;border-color:#FFE08A;text-shadow:0 2px 4px rgba(0,40,20,.6);}
+  .fx-stamp.k-hu{font-size:clamp(58px,19vh,104px);background:linear-gradient(180deg,#FFF0B8 0%,#F5C23E 44%,#B36B0A 100%);color:#A5120B;border-color:#FFF9E0;text-shadow:0 2px 0 rgba(255,255,255,.6);}
+  .fx-stamp.k-zimo{font-size:clamp(58px,19vh,104px);background:linear-gradient(180deg,#FFFBE6 0%,#FFD34F 42%,#D2921E 100%);color:#0B6B3C;border-color:#FFFDF2;text-shadow:0 2px 0 rgba(255,255,255,.55);}
+  @keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-18deg) scale(2.4);}62%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(.92);}100%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1);}}
+  @keyframes stampOut{to{opacity:0;transform:translate(-50%,-64%) rotate(-7deg) scale(.82);}}
+  .fx-burst{position:absolute;width:0;height:0;}
+  .fx-p{
+    position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);
+    border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c),0 0 16px var(--c);opacity:0;
+    animation:partFly .95s cubic-bezier(.15,.75,.3,1) forwards;animation-delay:var(--d);
+  }
+  @keyframes partFly{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1);}68%{opacity:1;}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--r))) scale(.25);}}
+  .fx-ring{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:4px solid #FFE08A;
+    box-shadow:0 0 14px rgba(255,215,119,.85),inset 0 0 10px rgba(255,215,119,.5);animation:ringExpand .82s ease-out forwards;}
+  @keyframes ringExpand{0%{opacity:.95;transform:scale(.4);}100%{opacity:0;transform:scale(9.5);}}
+  .screen.shake{animation:screenShake .42s linear;}
+  @keyframes screenShake{0%,100%{transform:translate(0,0);}14%{transform:translate(-5px,3px) rotate(-.35deg);}30%{transform:translate(5px,-3px) rotate(.3deg);}46%{transform:translate(-4px,-2px);}62%{transform:translate(3px,2px);}80%{transform:translate(-2px,1px);}}
+
+  /* ================= 角色真实头像（圆形裁剪）+ 发牌动画 ================= */
+  .av img.av-img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 28%;pointer-events:none;-webkit-user-drag:none;}
+  .av .av-fb{display:block;width:100%;height:100%;}
+  .av .av-fb svg{display:block;width:100%;height:100%;}
+  .htile.deal-in{animation:dealIn .2s ease-out both;}
+  @keyframes dealIn{0%{opacity:0;transform:translateY(26px) scale(.8);}70%{opacity:1;transform:translateY(-3px) scale(1.03);}100%{opacity:1;transform:none;}}
+
   /* ================= 尺寸适配 ================= */
   @media (max-height:340px){
     .screen{--cy:calc(50% + 8px);--rtw:24px;--rth:32px;--rbw:28px;--rbh:38px;--rsw:26px;--rsh:36px;}
@@ -816,6 +936,11 @@
     .rule-title{font-size:22px;}
     .rule-ok{min-height:48px;font-size:21px;}
     .again{min-height:46px;font-size:22px;}
+    .walls{--wbw:clamp(3.8px, 1.3vh, 5px);}
+    .wall-stack.tl,.wall-stack.bl{left:32px;}
+    .wall-stack.tr,.wall-stack.br{right:32px;}
+    .dice-box{padding:10px 16px 8px;gap:6px;}
+    .fx-stamp{padding:2px 18px 5px;border-width:4px;}
   }
   @media (max-width:640px){
     .screen{--slotL:56px;--slotR:88px;--tw:clamp(24px, calc((100vw - 186px) / 14.3), 44px);}
@@ -869,8 +994,8 @@
   <header class="topbar">
     <a class="nav-back" href="index.html">‹ 退出</a>
     <div class="round">
-      <span class="pill">第 <b id="roundNo">1</b> 局</span>
-      <span class="pill">剩 <b id="wallCount">83</b> 张</span>
+      <span class="pill lap">第 <b id="roundNo">1</b> 局</span>
+      <span class="pill wall">剩 <b id="wallCount">83</b> 张</span>
       <span class="pill clock">用时 <b id="clock">00:00</b></span>
     </div>
     <button class="snd-btn" id="soundBtn" type="button" aria-label="声音设置">🔊</button>
@@ -914,6 +1039,9 @@
       <span class="wind-seat" id="windSeat">轮到你</span>
       <span class="wind-last" id="windLast">点牌出牌</span>
     </div>
+
+    <!-- 桌面四角 4 排立体绿色牌背牌墙（随剩余牌数扣减） -->
+    <div class="walls" id="walls" aria-hidden="true"></div>
   </main>
 
   <!-- 我的区域：提示条 + 单行手牌 + 右侧出牌按钮 -->
@@ -941,6 +1069,11 @@
     <div class="dock" id="dock"></div>
   </section>
 </div>
+
+<!-- 开局中央：3-2-1 倒计时 / 摇骰子 / 碰杠胡自摸特效层 -->
+<div class="start-count" id="startCount" hidden><span class="sc-num" id="scNum">3</span></div>
+<div class="dice-box" id="diceBox" hidden></div>
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 
 <!-- 开局积分规则弹窗 -->
 <div class="rules-modal" id="rulesModal" hidden>
@@ -1023,6 +1156,10 @@
     var ctx = null, master = null, comp = null, musicBus = null, sfxBus = null;
     var noiseBuf = null;
     var musicTimer = null, nextAt = 0, step = 0, musicWanted = false;
+    /* 真实背景乐：优先循环 audio/fx/bgm_loop.mp3（bgm.mp3 为未使用的重复文件，不引用） */
+    var BGM_URL = 'audio/fx/bgm_loop.mp3';
+    var BGM_VOL = 0.30;
+    var bgmEl = null, bgmState = 'unknown', bgmFade = null;
     var musicOn = localStorage.getItem('mj_music') !== '0';
     var sfxOn = localStorage.getItem('mj_sfx') !== '0';
     var voiceOn = localStorage.getItem('mj_voice') !== '0';
@@ -1217,6 +1354,67 @@
       tone(t + 0.22, 280, 220, 0.2, 0.22, 'sine');
     }
 
+    /* 倒计时滴答：普通拍一下，最后「开局！」双铃上扬 */
+    function tick(strong) {
+      if (!sfxOn || !ac()) return;
+      var t = ctx.currentTime + 0.005;
+      tone(t, strong ? 660 : 520, strong ? 990 : 520, 0.09, 0.12, 'sine');
+      if (strong) {
+        bell(t, 1046.5, 0.42, 0.2, sfxBus);
+        bell(t + 0.085, 1568.0, 0.52, 0.16, sfxBus);
+      } else {
+        hiss(t, 0.03, 0.08, 'bandpass', 1800, 1.4);
+      }
+    }
+
+    /* 摇骰子：骰子碰撞木桌的清脆连响 */
+    function dice() {
+      if (!sfxOn || !ac()) return;
+      var t = ctx.currentTime + 0.01, i;
+      for (i = 0; i < 8; i++) {
+        var w = t + i * 0.068 + Math.random() * 0.02;
+        hiss(w, 0.035, 0.12 + Math.random() * 0.08, 'bandpass', 1400 + Math.random() * 1600, 1.3);
+        tone(w, 300 + Math.random() * 180, 180, 0.05, 0.14 + Math.random() * 0.06, 'triangle');
+      }
+      tone(t + 0.58, 420, 260, 0.1, 0.22, 'triangle');
+      bell(t + 0.64, 1318.5, 0.26, 0.14, sfxBus);
+    }
+
+    /* 碰 / 明杠 / 暗杠 / 胡 / 自摸：各自不同的合成音（没放 mp3 时的回退） */
+    function fx(kind) {
+      if (!sfxOn || !ac()) return;
+      var t = ctx.currentTime + 0.01;
+      if (kind === 'peng') {
+        tone(t, 320, 180, 0.12, 0.26, 'triangle');
+        bell(t, 880, 0.3, 0.22, sfxBus);
+        bell(t + 0.085, 1318.5, 0.44, 0.2, sfxBus);
+      } else if (kind === 'minggang') {
+        tone(t, 196, 110, 0.2, 0.3, 'triangle');
+        bell(t, 784, 0.3, 0.2, sfxBus);
+        bell(t + 0.1, 1046.5, 0.34, 0.2, sfxBus);
+        bell(t + 0.2, 1568.0, 0.52, 0.22, sfxBus);
+      } else if (kind === 'angang') {
+        tone(t, 130.8, 98, 0.5, 0.3, 'sine');
+        tone(t + 0.03, 523.25, 523.25, 0.36, 0.12, 'sine');
+        bell(t + 0.14, 659.25, 0.46, 0.16, sfxBus);
+        tone(t + 0.22, 1046.5, 1046.5, 0.3, 0.07, 'sine');
+      } else if (kind === 'hu') {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { bell(t + i * 0.075, f, 0.6, 0.2, sfxBus); });
+        hiss(t + 0.3, 0.5, 0.1, 'highpass', 3500, 0.6);
+      } else if (kind === 'zimo') {
+        [587.33, 783.99, 1046.5, 1318.5, 1568.0, 2093.0].forEach(function (f, i) { bell(t + i * 0.07, f, 0.62, 0.19, sfxBus); });
+        hiss(t + 0.28, 0.55, 0.1, 'highpass', 4200, 0.6);
+      }
+    }
+
+    /* 烟花：轻微爆裂 + 星点回落（没放 firework.mp3 时的回退） */
+    function pop() {
+      if (!sfxOn || !ac()) return;
+      var t = ctx.currentTime + 0.02;
+      hiss(t, 0.28, 0.16, 'lowpass', 2600, 0.6);
+      for (var i = 0; i < 6; i++) tone(t + 0.1 + Math.random() * 0.5, 1800 + Math.random() * 2400, 0, 0.07, 0.05, 'sine');
+    }
+
     /* ---------- 背景音乐：五声音阶循环 ---------- */
     var SCALE = [0, 2, 4, 7, 9];       // 宫 商 角 徵 羽
     var ROOT = 293.66;                 // D4
@@ -1262,10 +1460,12 @@
       }
     }
 
-    function startMusic() {
+    /* ---------- 背景音乐：真实 bgm_loop.mp3 优先，缺文件回退五声音阶合成 ---------- */
+
+    /* 合成背景乐（回退）：沿用原古筝拨弦 + 木鱼 */
+    function startSynthMusic() {
       if (!musicOn || !ac()) return;
-      if (ctx.state === 'suspended') ctx.resume();
-      musicWanted = true;
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setValueAtTime(Math.max(0.0001, musicBus.gain.value), ctx.currentTime);
       musicBus.gain.exponentialRampToValueAtTime(0.20, ctx.currentTime + 1.2);
@@ -1275,13 +1475,109 @@
       musicTimer = setInterval(schedule, 90);
     }
 
-    function stopMusic() {
-      musicWanted = false;
+    function stopSynthMusic() {
       if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
       if (!ctx) return;
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setValueAtTime(Math.max(0.0001, musicBus.gain.value), ctx.currentTime);
       musicBus.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+    }
+
+    /* 真实 BGM 淡入 / 淡出：ease-out 曲线，开头不冲、听感柔和 */
+    function fadeBgm(target, ms, done) {
+      var el = bgmEl;
+      if (!el) { if (done) done(); return; }
+      if (bgmFade) { clearInterval(bgmFade); bgmFade = null; }
+      var from = el.volume, t0 = Date.now();
+      if (ms <= 0) {
+        try { el.volume = Math.max(0, Math.min(1, target)); } catch (e) {}
+        if (done) done();
+        return;
+      }
+      bgmFade = setInterval(function () {
+        if (!el) { clearInterval(bgmFade); bgmFade = null; return; }
+        var k = Math.min(1, (Date.now() - t0) / ms);
+        var e = 1 - Math.pow(1 - k, 2);
+        try { el.volume = Math.max(0, Math.min(1, from + (target - from) * e)); } catch (err) {}
+        if (k >= 1) {
+          clearInterval(bgmFade); bgmFade = null;
+          if (done) done();
+        }
+      }, 40);
+    }
+
+    function getBgm() {
+      if (bgmState === 'fail') return null;
+      if (bgmEl) return bgmEl;
+      if (typeof Audio === 'undefined') { bgmState = 'fail'; return null; }
+      var el;
+      try { el = new Audio(BGM_URL); } catch (e) { bgmState = 'fail'; return null; }
+      bgmEl = el;
+      bgmState = 'loading';
+      el.loop = true;
+      el.preload = 'auto';
+      el.volume = 0;
+      el.addEventListener('loadeddata', function () { if (bgmState !== 'fail') bgmState = 'ok'; });
+      el.addEventListener('canplaythrough', function () { if (bgmState !== 'fail') bgmState = 'ok'; });
+      el.addEventListener('error', bgmUnavailable);
+      return el;
+    }
+
+    /* bgm_loop.mp3 不存在 / 解码失败：只回退到五声音阶合成背景乐，不影响其他音效 */
+    function bgmUnavailable() {
+      if (bgmState === 'fail') return;
+      bgmState = 'fail';
+      if (bgmFade) { clearInterval(bgmFade); bgmFade = null; }
+      if (bgmEl) { try { bgmEl.pause(); } catch (e) {} }
+      if (musicOn && musicWanted) startSynthMusic();
+    }
+
+    function startMusic() {
+      if (!musicOn) return;
+      musicWanted = true;
+      var el = getBgm();
+      if (!el) { startSynthMusic(); return; }
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      if (!el.paused) {
+        /* 已在播放：重置为“淡入到目标音量”（也会取消进行中的淡出，快速开关不会失声） */
+        fadeBgm(BGM_VOL, 900);
+        return;
+      }
+      try { el.currentTime = 0; } catch (e) {}
+      try { el.volume = 0; } catch (e) {}
+      var p;
+      try { p = el.play(); } catch (err) { bgmUnavailable(); return; }
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          if (musicOn && musicWanted && bgmState !== 'fail') fadeBgm(BGM_VOL, 1600);
+        }, function (err) {
+          /* 自动播放被拦：文件仍是好的，等首次手势 SFX.unlock() 重试；其余错误才回退合成 */
+          if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) return;
+          bgmUnavailable();
+        });
+      } else if (bgmState !== 'fail') {
+        fadeBgm(BGM_VOL, 1600);
+      }
+    }
+
+    function stopBgm() {
+      if (!bgmEl) return;
+      if (bgmEl.paused) {
+        if (bgmFade) { clearInterval(bgmFade); bgmFade = null; }
+        try { bgmEl.volume = 0; } catch (e) {}
+        return;
+      }
+      fadeBgm(0, 500, function () {
+        if (!musicWanted && bgmEl) {
+          try { bgmEl.pause(); bgmEl.currentTime = 0; } catch (e) {}
+        }
+      });
+    }
+
+    function stopMusic() {
+      musicWanted = false;
+      stopSynthMusic();
+      stopBgm();
     }
 
     /* 待你决定（可碰 / 可杠 / 可胡）：一声上扬双铃，不念句子 */
@@ -1310,6 +1606,10 @@
       alert: alertCue,
       win: win,
       draw: draw,
+      tick: tick,
+      dice: dice,
+      fx: fx,
+      pop: pop,
       isMusicOn: function () { return musicOn; },
       isSfxOn: function () { return sfxOn; },
       isVoiceOn: function () { return voiceOn; },
@@ -1329,12 +1629,25 @@
         if (!sfxOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
       },
       resumeMusic: function () { if (musicOn && musicWanted === false) startMusic(); },
+      /* 调试 / 自动化核对：当前背景乐是真实文件还是合成回退 */
+      bgmInfo: function () {
+        return {
+          state: bgmState, synth: !!musicTimer, wanted: musicWanted,
+          paused: bgmEl ? bgmEl.paused : true, loop: bgmEl ? bgmEl.loop : false,
+          volume: bgmEl ? Math.round(bgmEl.volume * 1000) / 1000 : 0,
+          time: bgmEl ? Math.round(bgmEl.currentTime * 100) / 100 : 0,
+          src: bgmEl ? (bgmEl.currentSrc || bgmEl.src) : ''
+        };
+      },
       /* 设置页改动后回到牌桌：重新读键值并应用 */
       syncStore: function () {
         musicOn = localStorage.getItem('mj_music') !== '0';
         sfxOn = localStorage.getItem('mj_sfx') !== '0';
         voiceOn = localStorage.getItem('mj_voice') !== '0';
-        if (musicOn) { if (!musicTimer) startMusic(); }
+        if (musicOn) {
+          /* 真实 BGM 正在播、或合成背景乐已排程时不要重复启动 */
+          if (!musicTimer && !(bgmEl && !bgmEl.paused)) startMusic();
+        }
         else { stopMusic(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
         if (!voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
       }
@@ -1343,10 +1656,11 @@
 
   /* =====================================================================
      一·五、配音层：本地 mp3 优先 → 系统 TTS 兜底
-     - 往 audio/ 里放 {code}.mp3 即可无缝升级为真人配音，例如：
-       audio/wan7.mp3（七萬）、audio/tiao8.mp3（八條）、audio/zhong.mp3（红中）
-       audio/peng.mp3（碰）、audio/gang.mp3（杠）、audio/hu.mp3（胡）
-     - 没有文件就自动降级到 speechSynthesis，并挑自然度最高的中文音色
+     - 电脑玩家报牌优先按角色目录取：audio/voice/<voiceDir>/<牌码>.mp3
+       例：audio/voice/zhangshu/wan7.mp3（张叔念七萬）、audio/voice/er_niu/zhong.mp3（二妞念红中）
+       voiceDir 与角色 / 性别 / 头像在 CAST 表中严格绑定，详见 audio/配音文件清单.txt
+     - 动作与流程音效在 AUDIO 层统一走 audio/fx/<name>.mp3（碰/明杠/暗杠/胡/自摸/骰子/烟花/催促）
+     - 没有文件就静默降级：报牌回退 speechSynthesis（挑自然度最高的中文音色），音效回退 Web Audio 合成
      ===================================================================== */
   var CUE_TEXT = { peng: '碰', gang: '杠', hu: '胡' };
   /* 牌名念法微调：单字「中 / 发 / 东」容易听混，念成完整叫法 */
@@ -1357,13 +1671,18 @@
 
   var VOICE = (function () {
     var DIR = 'audio/';
-    var cache = {};                    // key -> { el, state: 'unknown' | 'ok' | 'fail' }
+    var cache = {};                    // url -> { el, state: 'unknown' | 'ok' | 'fail', pf }
     var chosen = null;
     /* 自然度优先顺序：Edge 晓晓 / 云希，macOS 婷婷，Chrome 雅婷，Google 普通话，旧版中文音色 */
     var PREF = ['xiaoxiao', 'yunxi', 'yunyang', 'ting-ting', 'tingting', 'yating',
                 'google 普通话', 'google zh', 'huihui', 'yaoyao', 'kangkang', 'sinji', 'li-mu'];
     var stats = { local: 0, tts: 0 };
-    var misses = 0, blind = false;      // 连续缺文件就认定没有 audio/ 目录，少打无谓请求
+    var pre = {};                      // 每个目录单独计数：某角色没放语音不会把别的目录也堵死
+
+    function prefixOf(url) {
+      var m = /^audio\/(voice\/[^/]+\/|voice\/|fx\/)?/.exec(url);
+      return m ? (m[1] || 'root/') : 'root/';
+    }
 
     function pick() {
       if (chosen) return chosen;
@@ -1395,8 +1714,23 @@
       return v ? v.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*Chinese.*$/i, '') : '系统默认';
     }
 
-    /* 系统 TTS：短词专用，语速/音高都取中性值 */
-    function tts(text) {
+    /* 角色兜底音色：真人 mp3 缺失时，用不同的 pitch / rate 让 6 位角色一听就能分开 */
+    var CAST_TTS = {
+      zhangshu:    { pitch: 0.82, rate: 0.96 },   /* 张叔：中年男声，沉稳 */
+      er_niu:      { pitch: 1.36, rate: 1.12 },   /* 二妞：年轻女声，清脆偏快 */
+      li_ayi:      { pitch: 1.10, rate: 0.98 },   /* 李阿姨：中年女声，温和 */
+      zhao_nainai: { pitch: 1.20, rate: 0.86 },   /* 赵奶奶：老年女声，略高偏慢 */
+      wang_daye:   { pitch: 0.68, rate: 0.85 },   /* 王大爷：老年男声，低沉缓慢 */
+      daliu:       { pitch: 0.92, rate: 0.92 }    /* 大刘：中年男声，略低偏慢 */
+    };
+    function ttsProfile(cast) {
+      if (!cast) return null;
+      if (typeof cast === 'string') return CAST_TTS[cast] || null;
+      return CAST_TTS[cast.voiceDir] || CAST_TTS[cast.id] || null;
+    }
+
+    /* 系统 TTS：传入 cast 时按角色区分音高 / 语速；不传则用中性值（提示语、催促语） */
+    function tts(text, cast) {
       if (!text) return;
       if (!('speechSynthesis' in window)) return;
       try {
@@ -1405,69 +1739,209 @@
         var u = new SpeechSynthesisUtterance(text);
         var v = pick();
         if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'zh-CN'; }
-        u.rate = 1; u.pitch = 1; u.volume = 1;
+        var pf = ttsProfile(cast);
+        u.rate = pf ? pf.rate : 1;
+        u.pitch = pf ? pf.pitch : 1;
+        u.volume = 1;
         sy.speak(u);
         stats.tts++;
       } catch (e) {}
     }
 
-    function slot(key) {
-      if (!DIR) return null;
-      var c = cache[key];
+    function markFail(c) {
+      if (c.state === 'fail') return;
+      c.state = 'fail';
+      var st = pre[c.pf] || (pre[c.pf] = { miss: 0, hit: 0 });
+      st.miss++;
+    }
+
+    function getSlot(url) {
+      var c = cache[url];
       if (c) return c;
       var a;
-      try { a = new Audio(DIR + key + '.mp3'); } catch (e) { return null; }
-      c = cache[key] = { el: a, state: 'unknown' };
+      try { a = new Audio(url); } catch (e) { return null; }
+      c = cache[url] = { el: a, state: 'unknown', pf: prefixOf(url) };
       a.preload = 'auto';
       a.volume = 0.95;
-      a.addEventListener('canplaythrough', function () {
-        if (c.state !== 'fail') c.state = 'ok';
-      });
-      a.addEventListener('error', function () { c.state = 'fail'; });
+      a.addEventListener('canplaythrough', function () { if (c.state !== 'fail') c.state = 'ok'; });
+      a.addEventListener('error', function () { markFail(c); });
       return c;
     }
 
-    function playLocal(key) {
-      if (blind) return Promise.resolve(false);
-      var c = slot(key);
-      if (!c || c.state === 'fail') return Promise.resolve(false);
+    /* 统一播放：文件存在就播文件；不存在 / 被自动播放策略拒绝 → 返回 false，由调用方静默回退 */
+    function playUrl(url) {
+      var pf = prefixOf(url);
+      var st = pre[pf] || (pre[pf] = { miss: 0, hit: 0 });
+      /* 该目录连续 8 个文件都不存在且从未命中：认为这个目录没放素材，不再发请求（避免 404 刷屏） */
+      if (st.miss >= 8 && st.hit === 0) return Promise.resolve(false);
+      var c = getSlot(url);
+      if (!c) return Promise.resolve(false);
+      if (c.state === 'fail') return Promise.resolve(false);
       var p;
       try {
         c.el.currentTime = 0;
         p = c.el.play();
       } catch (e) {
-        c.state = 'fail';
+        markFail(c);
         return Promise.resolve(false);
       }
-      if (!p || typeof p.then !== 'function') { c.state = 'ok'; stats.local++; return Promise.resolve(true); }
+      if (!p || typeof p.then !== 'function') { c.state = 'ok'; stats.local++; st.hit++; return Promise.resolve(true); }
       return p.then(function () {
-        c.state = 'ok'; stats.local++; misses = 0; return true;
+        c.state = 'ok'; stats.local++; st.hit++; return true;
       }, function (err) {
-        /* 被自动播放策略挡住 ≠ 文件不存在，别误判成“没有配音文件” */
+        /* 被自动播放策略挡住 ≠ 文件不存在，别误判成「没有素材」 */
         if (err && err.name === 'NotAllowedError') return false;
-        if (c.state !== 'ok') c.state = 'fail';
-        if (++misses >= 5 && stats.local === 0) blind = true;
+        markFail(c);
         return false;
       });
     }
 
-    function say(key, text) {
+    /* 兼容旧接口：audio/{key}.mp3（第三个参数可选传 cast，用于兜底音色） */
+    function say(key, text, cast) {
       if (!SFX.isVoiceOn()) return;
-      playLocal(key).then(function (ok) {
-        if (!ok) tts(text);
-      });
+      playUrl(DIR + key + '.mp3').then(function (ok) { if (!ok) tts(text, cast); });
+    }
+
+    /* 报牌：audio/voice/<voiceDir>/<tile>.mp3 → 旧版 audio/<tile>.mp3 → 系统语音（按角色音色兜底） */
+    function sayTile(code, pi) {
+      if (!SFX.isVoiceOn()) return;
+      var cast = (pi != null && G && G.cast) ? G.cast[pi] : null;
+      var txt = SAY_FIX[code] || speechOf(code);
+      if (cast && cast.voiceDir) {
+        playUrl(DIR + 'voice/' + cast.voiceDir + '/' + code + '.mp3').then(function (ok) {
+          if (!ok) tts(txt, cast);
+        });
+        return;
+      }
+      playUrl(DIR + code + '.mp3').then(function (ok) { if (!ok) tts(txt, cast); });
     }
 
     return {
       say: say,
       tts: tts,
+      playUrl: playUrl,
       name: voiceName,
       stats: stats,
-      sayTile: function (code) { say(code, SAY_FIX[code] || speechOf(code)); },
-      sayCue: function (cue, text) { say(cue, text || CUE_TEXT[cue]); },
+      sayTile: sayTile,
+      sayCue: function (cue, text, cast) { say(cue, text || CUE_TEXT[cue], cast); },
       word: function (text) { if (SFX.isVoiceOn()) tts(text); },
+      profile: ttsProfile,
       reset: function () { chosen = null; }
     };
+  })();
+
+  /* =====================================================================
+     一·六、统一音频封装：优先播 audio/ 下的真实 mp3，没有文件就静默回退
+     - audio/fx/：peng / minggang / angang / hu / zimo / dice / firework / wait_flower
+                  + shuffle（洗牌）/ tile_clack（选牌与出牌落桌）/ hu_win_chime（结算胡牌喜庆）
+                  背景乐 bgm_loop.mp3 由 SFX 层单独循环播放；重复的 bgm.mp3 不使用
+     - audio/voice/<voiceDir>/<tile>.mp3：按角色目录取报牌语音（如 audio/voice/zhangshu/wan7.mp3）
+     - 往目录里放文件即生效，代码不用改；文件缺失不会报错、不会卡流程
+     ===================================================================== */
+  var AUDIO = (function () {
+    var FX_URL = {
+      peng: 'audio/fx/peng.mp3',
+      minggang: 'audio/fx/minggang.mp3',
+      angang: 'audio/fx/angang.mp3',
+      hu: 'audio/fx/hu.mp3',
+      zimo: 'audio/fx/zimo.mp3',
+      dice: 'audio/fx/dice.mp3',
+      firework: 'audio/fx/firework.mp3',
+      wait_flower: 'audio/fx/wait_flower.mp3',
+      shuffle: 'audio/fx/shuffle.mp3',
+      tile_clack: 'audio/fx/tile_clack.mp3',
+      hu_win_chime: 'audio/fx/hu_win_chime.mp3'
+    };
+    /* 音效类：受「麻将音效」开关控制；mp3 不存在则执行 fallback（Web Audio 合成 / 系统语音） */
+    function fx(name, fallback) {
+      if (!SFX.isSfxOn()) return Promise.resolve(false);
+      var url = FX_URL[name];
+      if (!url) { if (fallback) fallback(); return Promise.resolve(false); }
+      return VOICE.playUrl(url).then(function (ok) {
+        if (!ok && fallback) fallback();
+        return ok;
+      });
+    }
+    /* 催促语音（我方闲置 10 秒「我等得花儿都谢了」）：受「语音报牌」开关控制 */
+    function waitFlower() {
+      if (!SFX.isVoiceOn()) return;
+      VOICE.playUrl(FX_URL.wait_flower).then(function (ok) {
+        if (!ok) VOICE.tts('我等得花儿都谢了');
+      });
+    }
+    return { fx: fx, waitFlower: waitFlower, url: function (n) { return FX_URL[n] || ''; } };
+  })();
+
+  /* =====================================================================
+     一·七、碰 / 明杠 / 暗杠 / 胡了 / 自摸 专属特效（约 1.35 秒自动消散）
+     - 大字印章（金红 / 翠绿区分）+ 粒子爆裂 + 胡牌烟花 + 轻微震屏
+     - 音效优先 audio/fx/<kind>.mp3，没有文件回退合成音 + 系统语音
+     ===================================================================== */
+  var FX = (function () {
+    var layer = document.getElementById('fxLayer');
+    var screenEl = document.querySelector('.screen');
+    var timer = null;
+    var CFG = {
+      peng:     { txt: '碰',     cls: 'k-peng',     n: 26, cols: ['#FFD777', '#FF7A62', '#FFF3C4'], r0: 70,  r1: 170 },
+      minggang: { txt: '明杠',   cls: 'k-minggang', n: 34, cols: ['#FF8A62', '#FFD777', '#FFF3C4'], r0: 80,  r1: 200 },
+      angang:   { txt: '暗杠',   cls: 'k-angang',   n: 34, cols: ['#7CE7A5', '#FFD777', '#FFF3C4'], r0: 80,  r1: 200 },
+      hu:       { txt: '胡了！', cls: 'k-hu',       n: 48, cols: ['#FFD777', '#FF7A62', '#FFF3C4', '#FFB199'], r0: 90, r1: 240, fire: true },
+      zimo:     { txt: '自摸！', cls: 'k-zimo',     n: 48, cols: ['#FFE08A', '#7CE7A5', '#FFF3C4', '#FFB199'], r0: 90, r1: 240, fire: true }
+    };
+
+    function burst(cx, cy, n, cols, rmin, rmax, delay) {
+      var h = '';
+      for (var i = 0; i < n; i++) {
+        var a = (Math.random() * 360).toFixed(1);
+        var r = Math.round(rmin + Math.random() * (rmax - rmin));
+        var sz = (4 + Math.random() * 7).toFixed(1);
+        var c = cols[i % cols.length];
+        var d = (delay + Math.random() * 0.12).toFixed(2);
+        h += '<i class="fx-p" style="--a:' + a + 'deg;--r:' + r + 'px;--s:' + sz + 'px;--c:' + c + ';--d:' + d + 's"></i>';
+      }
+      return '<span class="fx-burst" style="left:' + cx + '%;top:' + cy + '%">' + h + '</span>';
+    }
+
+    function clear() {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (layer) { layer.classList.remove('show'); layer.innerHTML = ''; }
+      if (screenEl) screenEl.classList.remove('shake');
+    }
+
+    function play(kind, opts) {
+      var cfg = CFG[kind];
+      if (!cfg || !layer) return;
+      opts = opts || {};
+      clear();
+      var html = '<div class="fx-back"></div>';
+      html += '<div class="fx-stamp ' + cfg.cls + '">' + cfg.txt + '</div>';
+      html += burst(50, 44, cfg.n, cfg.cols, cfg.r0, cfg.r1, 0);
+      if (cfg.fire) {
+        /* 胡 / 自摸：再加两处烟花 + 扩散金环 */
+        html += burst(20, 30, 22, cfg.cols, 40, 140, 0.18);
+        html += burst(80, 60, 22, cfg.cols, 40, 140, 0.26);
+        html += '<span class="fx-ring" style="left:50%;top:44%"></span>';
+      }
+      layer.innerHTML = html;
+      layer.classList.add('show');
+      if (screenEl) {
+        screenEl.classList.remove('shake');
+        void screenEl.offsetWidth;
+        screenEl.classList.add('shake');
+      }
+      /* 音效：优先真实 mp3 文件，无文件回退合成音 + 系统语音（按出牌角色音色） */
+      var actor = (opts.pi != null && G.cast) ? G.cast[opts.pi] : null;
+      AUDIO.fx(kind, function () {
+        SFX.fx(kind);
+        if (SFX.isVoiceOn()) {
+          VOICE.tts(kind === 'zimo' ? '自摸' : (kind === 'hu' ? '胡' : (kind === 'peng' ? '碰' : '杠')), actor);
+        }
+      });
+      if (cfg.fire) AUDIO.fx('firework', function () { SFX.pop(); });
+      timer = setTimeout(clear, 1350);
+    }
+
+    return { play: play, clear: clear };
   })();
 
   /* =====================================================================
@@ -1492,20 +1966,54 @@
   function removeN(h, t, n) { for (var i = 0; i < n; i++) removeOne(h, t); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  /* ---------------- 随机昵称 + 卡通头像（每次开局重掷） ---------------- */
-  var NICK_POOL = ['王大爷','李阿姨','张叔','桂兰','老周','刘大妈','陈师傅','赵奶奶','孙大哥','周婶','吴老师','淑珍','建国','秀英','老马','小芳','老郑','翠兰','大刘','二妞'];
+  /* ---------------- 固定角色池：名字 / 性别 / 年龄 / 头像 / 语音目录严格绑定 ----------------
+     每次开局随机抽 3 位电脑玩家（玩家自己固定「我 · 东」），绝不会出现「名字与头像错配」；
+     头像用 avatars/ 下真实照片，加载失败才回退到同性别、同年龄段的卡通 SVG */
+  var CAST = [
+    { id: 'zhangshu',    name: '张叔',   gender: 'm', age: 'mid',   avatar: 'avatars/zhangshu.png',    voiceDir: 'zhangshu' },
+    { id: 'er_niu',      name: '二妞',   gender: 'f', age: 'young', avatar: 'avatars/er_niu.png',      voiceDir: 'er_niu' },
+    { id: 'li_ayi',      name: '李阿姨', gender: 'f', age: 'mid',   avatar: 'avatars/li_ayi.png',      voiceDir: 'li_ayi' },
+    { id: 'zhao_nainai', name: '赵奶奶', gender: 'f', age: 'old',   avatar: 'avatars/zhao_nainai.png', voiceDir: 'zhao_nainai' },
+    { id: 'wang_daye',   name: '王大爷', gender: 'm', age: 'old',   avatar: 'avatars/wang_daye.png',   voiceDir: 'wang_daye' },
+    { id: 'daliu',       name: '大刘',   gender: 'm', age: 'mid',   avatar: 'avatars/daliu.png',       voiceDir: 'daliu' }
+  ];
   function nameOfSeat(pi) {
-    return (G.names && G.names[pi]) ? G.names[pi] : SEATS[pi];
+    if (pi === 0) return '我';
+    var c = G.cast && G.cast[pi];
+    return c ? c.name : SEATS[pi];
   }
   function pickCast() {
-    /* 自己固定叫「我」，只有 3 位电脑玩家随机起中文昵称与卡通头像 */
-    var pool = NICK_POOL.slice(), names = ['我'];
-    for (var i = 0; i < 3; i++) names.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-    var deck = [1, 2, 3, 4, 5, 6, 7];
-    for (var j = deck.length - 1; j > 0; j--) {
-      var k = Math.floor(Math.random() * (j + 1)), t = deck[j]; deck[j] = deck[k]; deck[k] = t;
+    var pool = CAST.slice(), i, j, t;
+    for (i = pool.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = pool[i]; pool[i] = pool[j]; pool[j] = t;
     }
-    return { names: names, avatars: [0].concat(deck.slice(0, 3)) };
+    var picked = pool.slice(0, 3);
+    return {
+      cast: [null, picked[0], picked[1], picked[2]],
+      names: ['我', picked[0].name, picked[1].name, picked[2].name]
+    };
+  }
+  function fallbackStyle(c) {
+    if (!c) return 0;
+    if (c.gender === 'm') return c.age === 'old' ? 0 : (c.age === 'mid' ? 2 : 6);
+    return c.age === 'old' ? 5 : (c.age === 'mid' ? 3 : 7);
+  }
+  function bindAvatars(root) {
+    var imgs = (root || document).querySelectorAll('img.av-img');
+    for (var i = 0; i < imgs.length; i++) {
+      (function (img) {
+        if (img.getAttribute('data-bound') === '1') return;
+        img.setAttribute('data-bound', '1');
+        function fail() {
+          img.hidden = true;
+          var fb = img.nextElementSibling;
+          if (fb) fb.hidden = false;
+        }
+        img.addEventListener('error', fail);
+        if (img.complete && img.naturalWidth === 0) fail();
+      })(imgs[i]);
+    }
   }
   /* 8 种不同风格的卡通头像（纯 SVG，不依赖图片） */
   function makeAvatar(style) {
@@ -1694,7 +2202,11 @@
     tingSpoken: false,
     selAt: 0,
     names: [],
-    avatars: [],
+    cast: [],
+    intro: false,
+    introText: '',
+    dealing: false,
+    waitFlower: false,
     roundNo: 0,
     roundStartAt: 0,
     auto: false,
@@ -1762,7 +2274,7 @@
   }
 
   /* ---------------- 语音：只说「牌名」和「碰 / 杠 / 胡」 ---------------- */
-  function speakTile(code) { VOICE.sayTile(code); }
+  function speakTile(code, pi) { VOICE.sayTile(code, pi == null ? 0 : pi); }
   function speakCue(cue, text) { VOICE.sayCue(cue, text); }
 
   /* =====================================================================
@@ -1783,9 +2295,16 @@
     return '<span class="coin-badge ' + cls + '"><i class="coin"></i><b>' + txt + '</b></span>';
   }
 
+  function avatarInner(pi) {
+    /* 玩家自己：固定卡通头像；电脑玩家：真实头像（失败回退同性别卡通） */
+    if (pi === 0) return '<span class="av-fb">' + makeAvatar(0) + '</span>';
+    var c = G.cast && G.cast[pi];
+    if (!c) return '<span class="av-fb">' + makeAvatar(0) + '</span>';
+    return '<img class="av-img" src="' + c.avatar + '" alt="' + c.name + '" draggable="false">' +
+           '<span class="av-fb" hidden>' + makeAvatar(fallbackStyle(c)) + '</span>';
+  }
   function avatarBlock(pi) {
-    var st = (G.avatars && G.avatars[pi] != null) ? G.avatars[pi] : pi;
-    return '<span class="person"><span class="av">' + makeAvatar(st) + '</span>' + coinBadge(G.players[pi].score) + '</span>';
+    return '<span class="person"><span class="av">' + avatarInner(pi) + '</span>' + coinBadge(G.players[pi].score) + '</span>';
   }
 
   function renderSeats() {
@@ -1797,6 +2316,7 @@
       '<div class="seat-meta"><span class="nick">' + nameOfSeat(2) + '<i>' + WINDS[2] + '</i></span>' +
         '<span class="count-pill">剩 <b>' + p2.hand.length + '</b> 张</span></div>' +
       '<div class="melds-row">' + meldsHTML(2) + '</div>';
+    bindAvatars(topEl);
 
     [3, 1].forEach(function (pi) {
       var el = document.getElementById(pi === 3 ? 'seatLeft' : 'seatRight');
@@ -1807,59 +2327,144 @@
         '<span class="side-name">' + nameOfSeat(pi) + '<i>' + WINDS[pi] + '</i></span>' +
         '<span class="count-pill">剩 <b>' + p.hand.length + '</b> 张</span>' +
         '<div class="side-melds">' + meldsHTML(pi) + '</div>';
+      bindAvatars(el);
     });
   }
 
+  /* 牌河自适应：牌多时先等比缩小单牌，左右牌河还放不下就折两行；绝不裁掉最左/最右任何一张 */
+  function fitRiver(el, pi, n, baseW, baseH, windPx) {
+    el.classList.remove('wrap2');
+    el.style.removeProperty('--cw');
+    el.style.removeProperty('--ch');
+    if (!n) return;
+    var gap = 2;
+    var avail = Math.max(40, el.clientWidth - 4);
+    var need = n * baseW + (n - 1) * gap;
+    if (need <= avail + 0.5) return;
+    var w1 = Math.floor((avail - (n - 1) * gap) / n);
+    if (pi === 0 || pi === 2) {
+      /* 上下牌河：始终单行、按宽度等比缩小（最小 14px），不向手牌区 / 对家区扩张 */
+      w1 = Math.max(14, w1);
+      el.style.setProperty('--cw', w1 + 'px');
+      el.style.setProperty('--ch', Math.round(baseH * w1 / baseW) + 'px');
+      return;
+    }
+    /* 左右牌河：缩到 80% 以内仍清晰就单行 */
+    if (w1 >= Math.round(baseW * 0.8)) {
+      el.style.setProperty('--cw', w1 + 'px');
+      el.style.setProperty('--ch', Math.round(baseH * w1 / baseW) + 'px');
+      return;
+    }
+    /* 牌太多：折成两行（每行 ceil(n/2) 张），行高 ≤ 风圈半径，不压到上下牌河，也不裁任何一张 */
+    var cols = Math.ceil(n / 2);
+    var maxH = Math.max(18, Math.floor((windPx - 4) / 2));
+    var hByW = Math.round(baseH * Math.floor((avail - (cols - 1) * gap) / cols) / baseW);
+    var h2 = Math.max(14, Math.min(baseH, maxH, hByW));
+    var w2 = Math.max(10, Math.round(h2 * baseW / baseH));
+    el.classList.add('wrap2');
+    el.style.setProperty('--cw', w2 + 'px');
+    el.style.setProperty('--ch', h2 + 'px');
+  }
+
   function renderRivers() {
+    var windEl = document.getElementById('wind');
+    var windPx = windEl ? windEl.offsetWidth : 60;
     for (var pi = 0; pi < 4; pi++) {
       var el = document.getElementById('river' + pi);
       var list = G.players[pi].discards;
       var html = '';
-      /* 倒序输出：最新一张永远排最前，牌河拥挤时也不会把最新那张裁掉 */
+      /* 倒序输出：最新一张永远排最前 */
       for (var i = list.length - 1; i >= 0; i--) {
         var latest = G.lastDiscard && G.lastDiscard.from === pi && i === list.length - 1;
         html += '<span class="throw' + (latest ? ' latest' : '') + '">' + face(list[i]) + '</span>';
       }
       el.innerHTML = html;
-      /* 上下牌河牌少时居中更端正，多了自动兜底贴边，最新一张永不裁掉；左右牌河始终贴着风圈 */
+      /* 上下牌河牌少时居中更端正；左右牌河始终贴着风圈 */
       if (pi === 0 || pi === 2) el.classList.toggle('center', list.length <= 10);
       else el.classList.remove('center');
+      if (!list.length) {
+        el.classList.remove('wrap2');
+        el.style.removeProperty('--cw');
+        el.style.removeProperty('--ch');
+        continue;
+      }
+      /* 复位后量基准单牌尺寸（CSS 的 --rtw/--rbw/--rsw），再决定等比缩小还是折行 */
+      el.classList.remove('wrap2');
+      el.style.removeProperty('--cw');
+      el.style.removeProperty('--ch');
+      var r = el.firstElementChild.getBoundingClientRect();
+      fitRiver(el, pi, list.length, r.width, r.height, windPx);
     }
+  }
+
+  /* 桌面四角牌墙：剩余牌数 → 4 排 × 2 层小牌背（发牌 / 摸牌实时扣减） */
+  function renderWalls() {
+    var box = document.getElementById('walls');
+    if (!box) return;
+    var total = G.wall ? G.wall.length : 0;
+    var per = Math.ceil(total / 4);
+    var cols = Math.min(17, Math.ceil(per / 2));
+    if (cols <= 0) { box.hidden = true; box.innerHTML = ''; return; }
+    var show = Math.min(per, cols * 2);
+    var tiles = '';
+    for (var i = 0; i < show; i++) tiles += '<i class="wb"></i>';
+    var st = ' style="width:calc(' + cols + ' * (var(--wbw) + 1px) - 1px)"';
+    box.innerHTML =
+      '<div class="wall-stack tl"' + st + '>' + tiles + '</div>' +
+      '<div class="wall-stack tr"' + st + '>' + tiles + '</div>' +
+      '<div class="wall-stack bl"' + st + '>' + tiles + '</div>' +
+      '<div class="wall-stack br"' + st + '>' + tiles + '</div>';
+    box.hidden = false;
+  }
+
+  /* 发牌动画时只改对手「剩 N 张」，不重绘头像（避免头像闪烁 / 重复加载） */
+  function updateCounts() {
+    var top = document.querySelector('#seatTop .count-pill b');
+    if (top) top.textContent = G.players[2].hand.length;
+    var l = document.querySelector('#seatLeft .count-pill b');
+    if (l) l.textContent = G.players[3].hand.length;
+    var r = document.querySelector('#seatRight .count-pill b');
+    if (r) r.textContent = G.players[1].hand.length;
   }
 
   function renderWind() {
     var w = document.getElementById('wind');
-    w.className = 'wind turn-' + G.activeSeat + (G.over ? ' over' : ' live');
+    var idle = G.over || G.intro;
+    w.className = 'wind turn-' + G.activeSeat + (idle ? ' over' : ' live');
     var claiming = G.pending && (G.pending.kind === 'claim' || G.pending.kind === 'self');
-    document.getElementById('windSeat').textContent =
-      G.over ? '本局结束' : (claiming ? '快决定' : (G.activeSeat === 0 ? '轮到你' : nameOfSeat(G.activeSeat)));
-    document.getElementById('windLast').innerHTML = G.lastDiscard
-      ? '刚打<b>' + nameOf(G.lastDiscard.tile) + '</b>'
-      : (G.activeSeat === 0 ? '点牌出牌' : '思考中…');
-    document.getElementById('wallCount').textContent = G.wall.length;
+    document.getElementById('windSeat').textContent = G.intro
+      ? (G.introText || '准备中')
+      : (G.over ? '本局结束' : (claiming ? '快决定' : (G.activeSeat === 0 ? '轮到你' : nameOfSeat(G.activeSeat))));
+    document.getElementById('windLast').innerHTML = G.intro
+      ? '马上开局'
+      : (G.lastDiscard
+          ? '刚打<b>' + nameOf(G.lastDiscard.tile) + '</b>'
+          : (G.activeSeat === 0 ? '点牌出牌' : '思考中…'));
+    document.getElementById('wallCount').textContent = G.wall ? G.wall.length : 0;
   }
 
-  function handTile(t, idx, sugT) {
+  function handTile(t, idx, sugT, extra) {
     var sel = G.sel && !G.sel.fromDrawn && G.sel.idx === idx;
-    return '<button class="htile' + (sel ? ' sel' : '') + (sugT === t ? ' suggest' : '') + '" type="button" aria-label="' + nameOf(t) + '" data-tile="' + t + '" data-idx="' + idx + '">' +
+    return '<button class="htile' + (sel ? ' sel' : '') + (sugT === t ? ' suggest' : '') + (extra ? ' ' + extra : '') + '" type="button" aria-label="' + nameOf(t) + '" data-tile="' + t + '" data-idx="' + idx + '">' +
       '<span class="tile-face">' + face(t) + '</span></button>';
   }
 
   /* 横屏单行手牌：13 张理好的牌 + 最右单独隔开的第 14 张（刚摸的） */
   function renderHand() {
     var hand = G.players[0].hand;
+    if (G.intro && !hand.length && !G.drawn) { document.getElementById('handBottom').innerHTML = ''; return; }
     var html = '', i;
     var sug = (G.suggest && !G.sel) ? G.suggest : null;
     var sugUsed = false;
     for (i = 0; i < hand.length; i++) {
       var flag = '';
       if (sug && !sug.fromDrawn && !sugUsed && hand[i] === sug.tile) { flag = sug.tile; sugUsed = true; }
-      html += handTile(hand[i], i, flag);
+      html += handTile(hand[i], i, flag, (G.dealing && i === hand.length - 1) ? 'deal-in' : '');
     }
     if (G.drawn) {
       var selDrawn = G.sel && G.sel.fromDrawn;
       var sugDrawn = (sug && sug.fromDrawn && sug.tile === G.drawn);
-      html += '<button class="htile drawn-tile' + (selDrawn ? ' sel' : '') + (sugDrawn ? ' suggest' : '') + '" type="button" aria-label="' + nameOf(G.drawn) + '（刚摸的牌）" data-tile="' + G.drawn + '" data-drawn="1">' +
+      html += '<button class="htile drawn-tile' + (selDrawn ? ' sel' : '') + (sugDrawn ? ' suggest' : '') + (G.dealing ? ' deal-in' : '') + '" type="button" aria-label="' + nameOf(G.drawn) + '（刚摸的牌）" data-tile="' + G.drawn + '" data-drawn="1">' +
         '<span class="tile-face">' + face(G.drawn) + '</span></button>';
     } else {
       html += '<span class="htile drawn-empty drawn-tile"></span>';
@@ -1870,7 +2475,8 @@
   function renderMeInfo() {
     var p = G.players[0];
     document.getElementById('myName').textContent = '我 · 东';
-    document.getElementById('myAv').innerHTML = makeAvatar((G.avatars && G.avatars[0] != null) ? G.avatars[0] : 0);
+    document.getElementById('myAv').innerHTML = avatarInner(0);
+    bindAvatars(document.getElementById('meBar'));
     var badge = document.getElementById('myBadge');
     badge.className = 'coin-badge ' + (p.score > 0 ? 'pos' : (p.score < 0 ? 'neg' : 'zero'));
     badge.querySelector('b').textContent = (p.score > 0 ? '+' : '') + p.score;
@@ -1940,6 +2546,7 @@
   function renderAll() {
     renderSeats();
     renderRivers();
+    renderWalls();
     renderWind();
     renderMeInfo();
     renderHand();
@@ -2028,6 +2635,7 @@
   /* 开始倒计时：闲置 8 秒亮「建议出牌」，20 秒（碰杠胡 15 秒）不出牌自动托管 */
   function beginTurn(total) {
     clearTurn();
+    G.waitFlower = false;
     G.turnTotal = total;
     G.turnDeadline = Date.now() + total;
     if (G.auto) {
@@ -2045,6 +2653,11 @@
         G.suggest = recommendDiscard();
         renderHand();
         renderHint();
+      }
+      /* 闲置约 10 秒：催促语音一次（audio/fx/wait_flower.mp3 → 缺文件回退系统语音「我等得花儿都谢了」） */
+      if (G.pending.kind === 'discard' && !G.waitFlower && left <= total - 10000) {
+        G.waitFlower = true;
+        AUDIO.waitFlower();
       }
       if (left <= 0) {
         clearTurn();
@@ -2310,9 +2923,8 @@
 
     G.activeSeat = pi;
     renderAll();
-    SFX.win();
-    speakCue('hu');
-    await sleep(700);
+    FX.play(zimo ? 'zimo' : 'hu', { pi: pi });
+    await sleep(1250);
 
     var handHTML = hand.map(tileMini).join('');
     if (p.melds.length) {
@@ -2320,6 +2932,8 @@
       p.melds.forEach(function (m) { handHTML += m.tiles.map(tileMini).join(''); });
     }
 
+    /* 结算面板弹出时：优先真实 hu_win_chime.mp3，缺文件回退合成喜庆琶音（SFX.win） */
+    AUDIO.fx('hu_win_chime', function () { SFX.win(); });
     showOverlay(
       zimo ? '自摸 · 胡了！' : '点炮 · 胡了！',
       zimo ? nameOfSeat(pi) + ' 自摸' : nameOfSeat(fromPi) + ' 点炮 · ' + nameOfSeat(pi) + ' 胡牌',
@@ -2395,8 +3009,7 @@
           if (!gangTile || !selfGang(cur, gangTile)) break;
           G.activeSeat = cur;
           renderAll();
-          SFX.chime(true);
-          speakCue('gang');
+          FX.play('angang', { pi: cur });
           await sleep(G.pace);
           if (gen !== G.gen) return;
 
@@ -2439,10 +3052,11 @@
       }
 
       renderAll();
-      SFX.slap();
+      /* 出牌落桌：优先真实 tile_clack.mp3，缺文件回退合成拍桌 SFX.slap */
+      AUDIO.fx('tile_clack', function () { SFX.slap(); });
       /* 落桌之后才报牌名：自己打也报，电脑打也报 */
       (function (t) {
-        setTimeout(function () { speakTile(t); }, 130);
+        setTimeout(function () { speakTile(t, cur); }, 130);
       })(discardTile);
       await sleep(Math.round(G.pace * 0.57));
       if (gen !== G.gen) return;
@@ -2466,8 +3080,7 @@
         cur = claim.pi;
         G.activeSeat = cur;
         renderAll();
-        SFX.chime(false);
-        speakCue('peng');
+        FX.play('peng', { pi: claim.pi });
         await sleep(Math.round(G.pace * 0.93));
         mode = 'nodraw';
         continue;
@@ -2478,8 +3091,7 @@
         cur = claim.pi;
         G.activeSeat = cur;
         renderAll();
-        SFX.chime(true);
-        speakCue('gang');
+        FX.play('minggang', { pi: claim.pi });
         await sleep(Math.round(G.pace * 0.93));
         mode = 'draw';
         continue;
@@ -2496,6 +3108,113 @@
     el.textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
   }
 
+  /* ---------------- 开局演出：3-2-1 倒计时 → 摇骰子 → 快速发牌 ---------------- */
+  function showCountdown(gen) {
+    return new Promise(function (resolve) {
+      var box = document.getElementById('startCount');
+      var num = document.getElementById('scNum');
+      var seq = ['3', '2', '1', '开局！'];
+      var i = 0;
+      box.hidden = false;
+      function step() {
+        if (gen !== G.gen) { box.hidden = true; return resolve(false); }
+        if (i >= seq.length) { box.hidden = true; return resolve(true); }
+        var txt = seq[i++];
+        num.textContent = txt;
+        num.className = 'sc-num' + (txt === '开局！' ? ' go' : '');
+        num.style.animation = 'none';
+        void num.offsetWidth;
+        num.style.animation = '';
+        SFX.tick(txt === '开局！');
+        setTimeout(step, txt === '开局！' ? 560 : 520);
+      }
+      step();
+    });
+  }
+
+  /* 骰子点数布局（1 & 4 为红点，中式骰子习惯） */
+  function pips(v) {
+    var ON = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [4];
+    var red = (v === 1 || v === 4) ? ' red' : '';
+    var h = '';
+    for (var i = 0; i < 9; i++) h += '<i class="pip' + (ON.indexOf(i) >= 0 ? ' on' + red : '') + '"></i>';
+    return h;
+  }
+
+  function danceDice(box, ms) {
+    return new Promise(function (resolve) {
+      var dies = box.querySelectorAll('.die');
+      var need = Math.max(1, Math.round(ms / 70)), k = 0;
+      var iv = setInterval(function () {
+        for (var i = 0; i < dies.length; i++) dies[i].innerHTML = pips(1 + Math.floor(Math.random() * 6));
+        if (++k >= need) { clearInterval(iv); resolve(); }
+      }, 70);
+    });
+  }
+
+  function highlightDiceSeat(seat, on) {
+    var els = [document.getElementById('meBar'), document.getElementById('seatRight'), document.getElementById('seatTop'), document.getElementById('seatLeft')];
+    for (var i = 0; i < els.length; i++) if (els[i]) els[i].classList.toggle('dice-pick', !!on && i === seat);
+  }
+
+  /* 摇两颗骰子：动画约 0.62s，停稳后亮出点数并高亮起手方位，停留约 0.68s */
+  function rollDice(gen) {
+    return new Promise(function (resolve) {
+      var box = document.getElementById('diceBox');
+      var d1 = 1 + Math.floor(Math.random() * 6);
+      var d2 = 1 + Math.floor(Math.random() * 6);
+      var sum = d1 + d2;
+      var seat = sum % 4;           /* 0 我 · 1 下家(右) · 2 对家(上) · 3 上家(左)，与座位 / 出牌顺序一致 */
+      box.innerHTML = '<div class="dice-row"><span class="die rolling"></span><span class="die rolling"></span></div><div class="dice-hint">摇骰子…</div>';
+      box.hidden = false;
+      AUDIO.fx('dice', function () { SFX.dice(); });
+      danceDice(box, 620).then(function () {
+        if (gen !== G.gen) { box.hidden = true; return resolve(null); }
+        var dies = box.querySelectorAll('.die');
+        dies[0].classList.remove('rolling'); dies[1].classList.remove('rolling');
+        dies[0].innerHTML = pips(d1); dies[1].innerHTML = pips(d2);
+        box.querySelector('.dice-hint').innerHTML =
+          d1 + ' + ' + d2 + ' = <b>' + sum + '</b> 点 · <b>' + nameOfSeat(seat) + '</b> 起手';
+        SFX.ding();
+        highlightDiceSeat(seat, true);
+        setTimeout(function () {
+          if (gen !== G.gen) { highlightDiceSeat(seat, false); box.hidden = true; return resolve(null); }
+          box.hidden = true;
+          resolve({ d1: d1, d2: d2, sum: sum, seat: seat });
+        }, 680);
+      });
+    });
+  }
+
+  /* 快速发牌：每人 13 张逐张出现（约 1.25s），庄家多 1 张，最后自动理顺手牌 */
+  async function dealTiles(gen, dealer) {
+    var order = [0, 1, 2, 3];
+    var r, i, p, t;
+    for (r = 0; r < 13; r++) {
+      for (i = 0; i < 4; i++) {
+        if (gen !== G.gen) return false;
+        p = order[i];
+        t = G.wall.pop();
+        G.players[p].hand.push(t);
+        if (p === 0) renderHand(); else updateCounts();
+        renderWalls();
+        renderWind();
+        await sleep(24);
+      }
+    }
+    if (gen !== G.gen) return false;
+    var extra = G.wall.pop();
+    if (dealer === 0) G.drawn = extra;
+    else G.players[dealer].hand.push(extra);
+    for (i = 0; i < 4; i++) sortHand(G.players[i].hand);
+    renderSeats();
+    renderHand();
+    renderWalls();
+    renderWind();
+    await sleep(300);
+    return gen === G.gen;
+  }
+
   function startRound() {
     if (G.pending) {
       try { G.pending.resolve(null); } catch (e) {}
@@ -2503,36 +3222,62 @@
     }
     clearTurn();
     G.gen++;
+    var gen = G.gen;
     G.roundNo = (G.roundNo || 0) + 1;
     var cast = pickCast();
+    G.cast = cast.cast;
     G.names = cast.names;
-    G.avatars = cast.avatars;
     G.auto = false;
     G.suggest = null;
-    G.roundStartAt = Date.now();
     paintAuto();
     var prev = G.players;
     G.players = blankPlayers(prev);
     G.wall = buildWall();
-    for (var k = 0; k < 13; k++) {
-      for (var i = 0; i < 4; i++) G.players[i].hand.push(G.wall.pop());
-    }
-    G.players.forEach(function (p) { sortHand(p.hand); });
-    G.drawn = G.wall.pop();
-    G.activeSeat = 0;
+    G.drawn = null;
     G.lastDiscard = null;
     G.sel = null;
     G.ting = [];
     G.tingSpoken = false;
     G.selAt = 0;
     G.over = false;
+    G.intro = true;
+    G.introText = '准备开局';
+    G.dealing = false;
+    G.activeSeat = 0;
+    G.dealer = 0;
+    G.roundStartAt = Date.now();
     hideOverlay();
     document.getElementById('roundNo').textContent = G.roundNo;
+    document.getElementById('clock').textContent = '00:00';
     renderAll();
     paintClock();
     SFX.unlock();
-    SFX.shuffle();
-    runGame(G.gen);
+    /* 开局洗牌：优先真实 shuffle.mp3，缺文件回退合成洗牌声 */
+    AUDIO.fx('shuffle', function () { SFX.shuffle(); });
+
+    /* 开局过渡：3-2-1 倒计时（约 2.1s）→ 摇骰子 → 发牌（约 1.5s）→ 正式出牌 */
+    (async function () {
+      var ok = await showCountdown(gen);
+      if (!ok || gen !== G.gen) { if (gen === G.gen) G.intro = false; return; }
+      G.introText = '摇骰子…';
+      renderWind();
+      var d = await rollDice(gen);
+      if (!d || gen !== G.gen) { if (gen === G.gen) G.intro = false; return; }
+      G.dealer = d.seat;
+      G.activeSeat = d.seat;
+      G.introText = '发牌中…';
+      renderWind();
+      G.dealing = true;
+      var dealt = await dealTiles(gen, d.seat);
+      G.dealing = false;
+      highlightDiceSeat(d.seat, false);
+      if (!dealt || gen !== G.gen) { if (gen === G.gen) G.intro = false; return; }
+      G.intro = false;
+      G.roundStartAt = Date.now();
+      renderAll();
+      paintClock();
+      runGame(gen);
+    })();
   }
 
   /* =====================================================================
@@ -2564,8 +3309,8 @@
     renderHand();
     renderHint();
     renderDock();
-    /* 选中抬起：只响木质「咔哒」，牌名交给上方大字，不读出来 */
-    SFX.tap();
+    /* 选中抬起：只响清脆「咔哒」（优先真实 tile_clack.mp3，缺文件回退合成 SFX.tap），牌名交给上方大字，不读出来 */
+    AUDIO.fx('tile_clack', function () { SFX.tap(); });
   });
 
   document.getElementById('dock').addEventListener('click', function (e) {
@@ -2681,7 +3426,7 @@
   });
 
   /* ---------------- 启动 ---------------- */
-  window.__MJ_DEBUG__ = { tingTiles: tingTiles, canHu: canHu, fanOf: fanOf, isWin: isWin, SFX: SFX, VOICE: VOICE, SET: SET, loadSet: loadSet, recommendDiscard: recommendDiscard, setAuto: setAuto, pickCast: pickCast, makeAvatar: makeAvatar, renderAll: renderAll, beginTurn: beginTurn };
+  window.__MJ_DEBUG__ = { tingTiles: tingTiles, canHu: canHu, fanOf: fanOf, isWin: isWin, SFX: SFX, VOICE: VOICE, AUDIO: AUDIO, FX: FX, CAST: CAST, SET: SET, loadSet: loadSet, recommendDiscard: recommendDiscard, setAuto: setAuto, pickCast: pickCast, makeAvatar: makeAvatar, fallbackStyle: fallbackStyle, renderAll: renderAll, renderWalls: renderWalls, beginTurn: beginTurn, startRound: startRound };
 
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;

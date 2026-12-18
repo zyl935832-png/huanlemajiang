@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A2418">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="欢乐麻将">
+<title>欢乐麻将</title>
+<script>/* 冷启动才播开屏：同一次会话内从设置/规则页返回，直接显示主菜单，不重播 */
+try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentElement.className += ' no-splash'; } catch (e) {}</script>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  /* 真机防误触：禁下拉刷新 / 禁长按选中与系统复制菜单 */
+  html{background:#04140D;height:100%;}
+  html,body{height:100%;width:100%;margin:0;background-color:#04140D;-webkit-text-size-adjust:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  body{
+    background:#04140D;
+    color:#F4EBD6;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  [hidden]{display:none !important;}
+
+  /* ================= 舞台：翠绿玉石桌面 + 红木暖金框 ================= */
+  .app{
+    position:relative;
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    background-color:#0B3324;
+    overflow:hidden;
+    isolation:isolate;
+    background:
+      radial-gradient(70% 90% at 22% 36%, #2E8F66 0%, rgba(46,143,102,0) 62%),
+      radial-gradient(64% 86% at 84% 70%, #1F7553 0%, rgba(31,117,83,0) 64%),
+      radial-gradient(120% 120% at 50% 50%, #1B6448 0%, #114432 46%, #082A1E 100%);
+    box-shadow:
+      inset 0 0 0 2px #C9A24C,
+      inset 0 0 0 6px #8E3A22,
+      inset 0 0 0 9px #4E1A0D,
+      inset 0 0 0 10px rgba(255,214,150,.22),
+      inset 0 0 90px rgba(0,0,0,.5);
+  }
+  /* 暖金细线内框 */
+  .app::before{
+    content:"";
+    position:absolute;
+    inset:16px;
+    z-index:1;
+    pointer-events:none;
+    border-radius:22px;
+    border:1.5px solid rgba(240,208,138,.34);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.28), inset 0 0 46px rgba(0,0,0,.30);
+  }
+  .noise{
+    position:absolute;inset:0;width:100%;height:100%;z-index:0;
+    opacity:.16;mix-blend-mode:overlay;pointer-events:none;
+  }
+
+  /* 四角国风角花 */
+  .corner{position:absolute;width:130px;height:130px;z-index:2;pointer-events:none;opacity:.5;filter:drop-shadow(0 0 6px rgba(201,162,76,.2));}
+  .corner.tl{top:10px;left:10px;}
+  .corner.tr{top:10px;right:10px;transform:scaleX(-1);}
+  .corner.bl{bottom:10px;left:10px;transform:scaleY(-1);}
+  .corner.br{bottom:10px;right:10px;transform:scale(-1,-1);}
+
+  /* ================= 开始界面（横屏两栏） ================= */
+  .menu{
+    position:relative;
+    z-index:3;
+    width:100%;
+    height:100%;
+    display:grid;
+    grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);
+    align-items:center;
+    gap:clamp(14px,3vw,40px);
+    padding:
+      max(18px, env(safe-area-inset-top))
+      max(34px, calc(env(safe-area-inset-right) + 34px))
+      max(16px, env(safe-area-inset-bottom))
+      max(34px, calc(env(safe-area-inset-left) + 34px));
+  }
+
+  /* ----- 左侧品牌区 ----- */
+  .brand{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(4px,1.4vh,12px);
+    min-width:0;
+  }
+  .brand::before{
+    content:"";
+    position:absolute;
+    left:50%;top:48%;
+    width:min(360px,120%);height:min(280px,120%);
+    transform:translate(-50%,-50%);
+    z-index:-1;
+    border-radius:50%;
+    background:radial-gradient(closest-side, rgba(255,214,130,.30), rgba(255,214,130,0) 76%);
+    filter:blur(8px);
+    animation:haloBreathe 4.6s ease-in-out infinite;
+    pointer-events:none;
+  }
+  /* 立体麻将牌 Logo */
+  .logo-tile{
+    position:relative;
+    width:clamp(74px,19vmin,124px);
+    aspect-ratio:.76;
+    border-radius:14px;
+    background:linear-gradient(158deg,#FFFFFB 0%,#FBF3DF 48%,#EDE0C2 84%,#E3D4B0 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(170,140,80,.75),
+      0 0 0 4px rgba(255,222,150,.32),
+      inset 0 3px 0 rgba(255,255,255,.96),
+      inset 0 -4px 8px rgba(160,138,96,.22),
+      0 8px 0 #17713F,
+      0 10px 0 #0C4B2B,
+      0 18px 24px rgba(0,0,0,.62);
+    animation:badgeFloat 3.6s ease-in-out infinite;
+    flex:0 0 auto;
+  }
+  .logo-tile::after{
+    content:"";
+    position:absolute;left:12%;right:12%;bottom:-16px;height:12px;border-radius:50%;
+    background:radial-gradient(closest-side, rgba(0,0,0,.5), rgba(0,0,0,0));
+    z-index:-1;
+  }
+  .logo-face{position:absolute;left:9%;right:9%;top:7%;bottom:10%;display:block;}
+  .logo-face svg{display:block;width:100%;height:100%;}
+
+  .plaque{
+    position:relative;
+    padding:clamp(8px,2vh,16px) clamp(18px,3.4vw,38px) clamp(6px,1.4vh,12px);
+    border-radius:15px;
+    background:linear-gradient(180deg,#A23324 0%,#7E2118 38%,#5C1610 72%,#450F0B 100%);
+    border:1.5px solid #D8B25E;
+    box-shadow:
+      0 0 0 1px rgba(60,10,8,.9),
+      0 5px 0 #350A08,
+      0 10px 20px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,224,160,.6),
+      inset 0 -3px 8px rgba(0,0,0,.5);
+  }
+  .plaque::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(104deg,rgba(255,240,200,0) 34%,rgba(255,242,205,.36) 46%,rgba(255,240,200,0) 58%);
+    background-size:260% 100%;background-position:150% 0;
+    animation:sheenSweep 6.2s ease-in-out infinite;
+  }
+  .brand-title{
+    position:relative;display:block;
+    font-size:clamp(28px,6.4vh,46px);
+    font-weight:900;letter-spacing:.14em;line-height:1.1;white-space:nowrap;
+  }
+  .brand-title::before{
+    content:attr(data-text);position:absolute;left:0;top:3px;z-index:0;
+    color:#3B0C06;-webkit-text-stroke:5px #3B0C06;text-shadow:0 3px 6px rgba(0,0,0,.6);
+  }
+  .brand-title span{
+    position:relative;display:inline-block;z-index:1;padding-left:.14em;
+    background:linear-gradient(180deg,#FFFAE4 0%,#FFE7A6 24%,#E0B45E 50%,#A87C2C 66%,#F3D98F 84%,#C79A3F 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  }
+  .tagline{
+    font-size:clamp(14px,2.5vh,19px);font-weight:700;letter-spacing:.12em;
+    color:rgba(255,240,205,.86);text-shadow:0 2px 4px rgba(0,0,0,.55);white-space:nowrap;
+  }
+  .deco-tiles{
+    display:flex;gap:6px;margin-top:clamp(2px,1vh,8px);
+  }
+  .deco-tiles .dt{
+    width:clamp(30px,7.4vmin,46px);aspect-ratio:.67;display:block;border-radius:6px;
+    background:linear-gradient(158deg,#FFFDF4,#F8F1DC 55%,#E9DCBC);
+    box-shadow:0 0 0 1px rgba(150,128,86,.5),0 4px 0 #17713F,0 5px 0 #0C4B2B,0 8px 10px rgba(0,0,0,.45);
+    padding:4%;
+  }
+  .deco-tiles .dt svg{display:block;width:100%;height:100%;}
+
+  /* ----- 右侧按钮区 ----- */
+  .actions{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:clamp(14px,2.6vh,22px);
+    min-width:0;
+    width:100%;
+    max-width:440px;
+    justify-self:center;
+  }
+  .primary-wrap{position:relative;width:100%;animation:floatBtn 3.1s ease-in-out infinite;}
+  .primary-wrap::before{
+    content:"";position:absolute;inset:-6px;border-radius:30px;pointer-events:none;
+    box-shadow:0 0 30px 8px rgba(255,214,130,.42);
+    opacity:.55;animation:glowBreathe 3.6s ease-in-out infinite;
+  }
+  .btn{
+    position:relative;width:100%;display:flex;align-items:center;justify-content:center;
+    gap:14px;overflow:hidden;
+    font-weight:900;letter-spacing:.06em;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .btn:focus-visible{outline:3px solid #FFE7A6;outline-offset:4px;}
+
+  .btn-primary{
+    min-height:clamp(88px,25vh,124px);
+    padding:0 24px;
+    border-radius:26px;
+    font-size:clamp(30px,5.8vh,46px);
+    color:#FFFDF2;
+    background:linear-gradient(180deg,#7DE9A8 0%,#3FBB78 20%,#259158 52%,#177443 78%,#0D5C32 100%);
+    box-shadow:
+      0 0 0 2px rgba(201,162,76,.92),
+      0 8px 0 #06331F,
+      0 10px 14px rgba(0,0,0,.45),
+      0 20px 34px rgba(0,0,0,.5),
+      inset 0 4px 0 rgba(255,255,255,.5),
+      inset 0 -10px 18px rgba(0,0,0,.28);
+    text-shadow:0 2px 4px rgba(0,20,12,.6);
+  }
+  .btn-primary::before{
+    content:"";position:absolute;left:6px;right:6px;top:3px;height:48%;
+    border-radius:22px 22px 60% 60% / 18px 18px 36px 36px;
+    background:linear-gradient(180deg,rgba(255,255,255,.84) 0,rgba(255,255,255,.5) 6px,rgba(255,255,255,.12) 16px,rgba(255,255,255,0) 30px);
+    pointer-events:none;
+  }
+  .btn-primary:active{
+    transform:translateY(4px);
+    box-shadow:0 0 0 2px rgba(201,162,76,.92),0 3px 0 #06331F,0 4px 8px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -4px 12px rgba(0,0,0,.4);
+    animation:none;
+  }
+  .btn-ico{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    width:clamp(44px,9vh,60px);height:clamp(44px,9vh,60px);border-radius:14px;
+    background:rgba(4,40,24,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.24), inset 0 -2px 4px rgba(0,0,0,.3);
+    color:#FFEFC2;
+  }
+  .btn-ico svg{width:72%;height:72%;}
+
+  .sub-actions{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:clamp(12px,2.2vw,18px);
+  }
+  .btn-secondary{
+    min-height:clamp(58px,14.5vh,76px);
+    padding:0 12px;
+    border-radius:18px;
+    font-size:clamp(20px,3.4vh,27px);
+    color:#42260A;
+    background:linear-gradient(180deg,#FAEFD0 0%,#EBD8A9 46%,#D6BC84 78%,#C7AA6E 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(138,106,42,.9),
+      0 5px 0 #7E5F2A,
+      0 6px 10px rgba(0,0,0,.4),
+      0 14px 24px rgba(0,0,0,.34),
+      inset 0 2px 0 rgba(255,246,220,.66),
+      inset 0 -6px 12px rgba(120,85,30,.24);
+    text-shadow:0 1px 0 rgba(255,255,255,.45);
+  }
+  .btn-secondary::before{
+    content:"";position:absolute;left:8px;right:8px;top:2px;height:18px;border-radius:14px 14px 50% 50% / 10px 10px 12px 12px;
+    background:linear-gradient(180deg,rgba(255,248,220,.5),rgba(255,248,220,0) 100%);pointer-events:none;
+  }
+  .btn-secondary:active{
+    transform:translateY(3px);
+    background:linear-gradient(180deg,#E9D5A4 0%,#D9C28E 50%,#C5AA73 100%);
+    box-shadow:0 0 0 1.5px rgba(138,106,42,.9),0 2px 0 #7E5F2A,0 3px 7px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,248,224,.5),inset 0 -3px 8px rgba(120,85,30,.3);
+  }
+  .btn-secondary .btn-ico{
+    width:clamp(34px,7vh,44px);height:clamp(34px,7vh,44px);border-radius:11px;
+    background:rgba(255,255,255,.46);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 4px rgba(120,85,30,.18);
+    color:#4A2A0A;
+  }
+  .btn-text{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+  .btn-secondary .btn-text{align-items:center;}
+
+  /* 声音开关 */
+  .sound-toggle{
+    position:absolute;z-index:8;
+    top:max(16px, calc(env(safe-area-inset-top) + 10px));
+    right:max(20px, calc(env(safe-area-inset-right) + 16px));
+    min-height:46px;padding:0 15px 0 11px;
+    display:inline-flex;align-items:center;gap:7px;
+    border-radius:999px;border:1.5px solid rgba(201,162,76,.9);
+    background:linear-gradient(180deg,#216346 0%,#144430 55%,#0C3021 100%);
+    color:#FFF7DF;font-size:16px;font-weight:800;line-height:1;white-space:nowrap;
+    text-shadow:0 1px 2px rgba(0,18,10,.6);
+    box-shadow:0 0 0 1px rgba(4,20,12,.85),0 4px 0 #061D13,0 8px 14px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.24);
+  }
+  .sound-toggle .snd-ico{font-size:19px;line-height:1;}
+  .sound-toggle:active{transform:translateY(2px);}
+  .sound-toggle.is-off{
+    border-color:rgba(196,180,138,.6);
+    background:linear-gradient(180deg,#313633 0%,#1E221F 60%,#131614 100%);
+    color:#EAE3D0;
+  }
+
+  /* ================= 开机启动画面 ================= */
+  .splash{
+    position:fixed;inset:0;z-index:99;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(4px,1.8vh,14px);
+    background:
+      /* 暖金柔光晕 */
+      radial-gradient(56% 74% at 50% 42%, rgba(255,216,140,.20) 0%, rgba(255,216,140,.07) 40%, rgba(255,216,140,0) 68%),
+      /* 四角暗角，让中间更透亮 */
+      radial-gradient(72% 60% at 14% 16%, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 60%),
+      radial-gradient(72% 60% at 86% 84%, rgba(0,0,0,.36) 0%, rgba(0,0,0,0) 60%),
+      radial-gradient(58% 80% at 50% 46%, #2A8B63 0%, rgba(26,110,78,0) 70%),
+      radial-gradient(120% 120% at 50% 50%, #15553C 0%, #0A3021 55%, #04160E 100%);
+    transition:opacity .25s ease, visibility .25s ease;
+  }
+  .splash.hide{opacity:0;visibility:hidden;pointer-events:none;}
+  /* 深玉绿底色兜底：任何安全区/刘海缝隙都不会露出系统白底 */
+  .app{background-color:#0B3324;}
+  /* 非冷启动（从设置/规则页返回）：首帧就不显示开屏 */
+  .no-splash .splash{display:none !important;}
+  .splash::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(255,214,130,.14), rgba(255,214,130,0) 58%);
+    animation:splashHalo 1.8s ease-in-out infinite;
+  }
+  /* 祥云暗纹 + 轻飘金色微光点 */
+  .splash-deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  .splash-deco svg{position:absolute;inset:0;width:100%;height:100%;}
+  .sp-dot{
+    position:absolute;width:12px;height:12px;border-radius:50%;
+    background:radial-gradient(circle,#FFF6D8 0%,#FFD777 38%,rgba(255,215,119,0) 72%);
+    opacity:.4;animation:sparkFloat 3.4s ease-in-out infinite;
+  }
+  .sp-dot.d1{left:13%;top:27%;}
+  .sp-dot.d2{left:84%;top:24%;width:9px;height:9px;animation-delay:.8s;}
+  .sp-dot.d3{left:22%;top:74%;width:8px;height:8px;animation-delay:1.5s;}
+  .sp-dot.d4{left:77%;top:70%;width:13px;height:13px;animation-delay:.4s;}
+  .sp-dot.d5{left:47%;top:10%;width:7px;height:7px;animation-delay:2.0s;}
+  .sp-dot.d6{left:64%;top:86%;width:7px;height:7px;animation-delay:2.6s;}
+  .splash-ring{
+    position:absolute;width:min(52vmin,240px);aspect-ratio:1;border-radius:50%;
+    border:2px solid rgba(240,208,138,.42);
+    box-shadow:0 0 0 8px rgba(240,208,138,.08), inset 0 0 40px rgba(0,0,0,.4);
+    animation:ringPulse 2.2s ease-in-out infinite;
+  }
+  .splash-tile{
+    position:relative;z-index:2;
+    width:clamp(84px,30vmin,130px);aspect-ratio:.76;border-radius:16px;
+    background:linear-gradient(158deg,#FFFFFB,#FBF3DF 50%,#EBDDBD);
+    box-shadow:0 0 0 2px rgba(201,162,76,.85),inset 0 3px 0 rgba(255,255,255,.95),0 8px 0 #17713F,0 10px 0 #0C4B2B,0 18px 26px rgba(0,0,0,.7);
+    display:flex;align-items:center;justify-content:center;padding:clamp(6px,1.8vmin,10px);
+    animation:splashTileIn .7s cubic-bezier(.2,1.2,.3,1) both, splashTileBob 1.6s ease-in-out .7s infinite;
+  }
+  .splash-tile span{display:block;width:100%;height:100%;}
+  .splash-tile svg{display:block;width:100%;height:100%;}
+  .splash-title{
+    position:relative;z-index:2;
+    font-size:clamp(30px,7.4vh,50px);font-weight:900;letter-spacing:.16em;line-height:1.1;
+    color:#FFE7A6;
+    text-shadow:0 2px 0 #4A0F08,0 0 22px rgba(255,215,119,.55),0 8px 18px rgba(0,0,0,.6);
+    animation:splashTextIn .6s ease-out .18s both;
+  }
+  .splash-sub{
+    position:relative;z-index:2;
+    font-size:clamp(18px,3.6vh,26px);font-weight:800;letter-spacing:.2em;
+    color:#FFF3D2;text-shadow:0 2px 6px rgba(0,0,0,.6);
+    animation:splashTextIn .6s ease-out .3s both;
+  }
+  .splash-bar{
+    position:relative;z-index:2;margin-top:clamp(4px,1.4vh,12px);
+    width:min(46vw,220px);height:6px;border-radius:99px;overflow:hidden;
+    background:rgba(0,0,0,.42);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(240,208,138,.35);
+  }
+  .splash-bar i{
+    display:block;height:100%;width:100%;border-radius:inherit;
+    background:linear-gradient(90deg,#FFE7A6,#E7B853,#FFF0BF);
+    transform-origin:left center;
+    animation:barFill 1.15s linear both;
+  }
+  .splash-skip{
+    position:absolute;bottom:max(14px,env(safe-area-inset-bottom));
+    font-size:15px;font-weight:700;letter-spacing:.12em;color:rgba(255,240,205,.65);
+  }
+
+  /* ================= 动效 ================= */
+  @keyframes haloBreathe{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.95);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05);}}
+  @keyframes glowBreathe{0%,100%{opacity:.45;transform:scale(.97);}50%{opacity:1;transform:scale(1.03);}}
+  .splash::before{animation-name:splashHalo;}
+  @keyframes splashHalo{0%,100%{opacity:.6;}50%{opacity:1;}}
+  @keyframes sheenSweep{0%,62%{background-position:150% 0;}100%{background-position:-60% 0;}}
+  @keyframes badgeFloat{0%,100%{translate:0 0;}50%{translate:0 -5px;}}
+  @keyframes floatBtn{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  @keyframes ringPulse{0%,100%{transform:scale(.94);opacity:.55;}50%{transform:scale(1.04);opacity:1;}}
+  @keyframes splashTileIn{from{transform:translateY(28px) scale(.6) rotate(-10deg);opacity:0;}to{transform:none;opacity:1;}}
+  @keyframes splashTileBob{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-7px) rotate(-2deg);}}
+  @keyframes splashTextIn{from{transform:translateY(12px);opacity:0;}to{transform:none;opacity:1;}}
+  @keyframes barFill{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+  @keyframes sparkFloat{0%,100%{transform:translate(0,8px) scale(.8);opacity:.12;}50%{transform:translate(0,-12px) scale(1.2);opacity:.85;}}
+
+  /* 矮横屏（≤330px 高）再压一点，但按钮高度保持 ≥84 / 54 */
+  @media (max-height:340px){
+    .menu{padding-top:14px;padding-bottom:12px;gap:12px;}
+    .logo-tile{width:66px;}
+    .plaque{padding:6px 16px 5px;}
+    .brand-title{font-size:27px;}
+    .tagline{font-size:13px;}
+    .deco-tiles{display:none;}
+    .btn-primary{min-height:84px;font-size:29px;}
+    .btn-secondary{min-height:54px;font-size:19px;}
+    .actions{gap:12px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SVG 共享定义：金线渐变 + 四角国风角花 ===== -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFEFC0"/><stop offset="0.42" stop-color="#D9B463"/>
+      <stop offset="0.72" stop-color="#9C7A32"/><stop offset="1" stop-color="#E7C87E"/>
+    </linearGradient>
+    <g id="cornerArt" fill="none" stroke="url(#goldLine)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 2 H150" stroke-width="2.4"/><path d="M2 2 V150" stroke-width="2.4"/>
+      <path d="M12 12 H134" stroke-width="1" opacity=".75"/><path d="M12 12 V134" stroke-width="1" opacity=".75"/>
+      <path d="M100 12 A 88 88 0 0 0 12 100" stroke-width="1.5" opacity=".7"/>
+      <path d="M92 19 A 73 73 0 0 0 19 92" stroke-width="1" opacity=".42"/>
+      <path d="M100 12 q9 -1 12 5 q2 5 -4 6 q-5 1 -5 -4" stroke-width="1.4" opacity=".9"/>
+      <path d="M12 100 q-1 9 5 12 q5 2 6 -4 q1 -5 -4 -5" stroke-width="1.4" opacity=".9"/>
+      <path d="M12 12 l13 0 l0 13" stroke-width="1.2" opacity=".55"/>
+      <path d="M22 22 l8 -11 l8 11 l-8 11 z" stroke-width="1.1" opacity=".5"/>
+      <circle cx="72" cy="16" r="1.8" fill="url(#goldLine)" stroke="none" opacity=".5"/>
+      <circle cx="16" cy="72" r="1.8" fill="url(#goldLine)" stroke="none" opacity=".5"/>
+    </g>
+    <filter id="feltNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <svg class="noise" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100%" height="100%" filter="url(#feltNoise)"/>
+  </svg>
+
+  <!-- 四角角花 -->
+  <svg class="corner tl" viewBox="0 0 152 152" aria-hidden="true"><use href="#cornerArt"/></svg>
+  <svg class="corner tr" viewBox="0 0 152 152" aria-hidden="true"><use href="#cornerArt"/></svg>
+  <svg class="corner bl" viewBox="0 0 152 152" aria-hidden="true"><use href="#cornerArt"/></svg>
+  <svg class="corner br" viewBox="0 0 152 152" aria-hidden="true"><use href="#cornerArt"/></svg>
+
+  <!-- 声音快捷开关 -->
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="声音开关">
+    <span class="snd-ico" aria-hidden="true">🔊</span>
+    <span class="snd-txt">声音：开</span>
+  </button>
+
+  <!-- ================= 开始界面 ================= -->
+  <main class="menu" id="menu">
+
+    <!-- 左：品牌 -->
+    <section class="brand" aria-label="欢乐麻将">
+      <div class="logo-tile" aria-hidden="true">
+        <span class="logo-face" data-tile="fa"></span>
+      </div>
+      <div class="plaque">
+        <h1 class="brand-title" data-text="欢乐麻将"><span>欢乐麻将</span></h1>
+      </div>
+      <p class="tagline">单机 · 无广告 · 大字号</p>
+      <div class="deco-tiles" aria-hidden="true">
+        <span class="dt" data-tile="zhong"></span>
+        <span class="dt" data-tile="tiao8"></span>
+        <span class="dt" data-tile="tong9"></span>
+        <span class="dt" data-tile="wan1"></span>
+      </div>
+    </section>
+
+    <!-- 右：三个入口 -->
+    <nav class="actions" aria-label="主菜单">
+      <div class="primary-wrap">
+        <button class="btn btn-primary" id="startBtn" type="button">
+          <span class="btn-ico">
+            <svg viewBox="0 0 30 34" fill="none" aria-hidden="true">
+              <rect x="1.6" y="1.6" width="22.4" height="30.8" rx="4.5" stroke="currentColor" stroke-width="2.4"/>
+              <path d="M27 6.5v21a2 2 0 0 1-2 2h-4" stroke="currentColor" stroke-width="2" opacity=".55"/>
+              <text x="12.8" y="23" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" font-family="'Microsoft YaHei',sans-serif">中</text>
+            </svg>
+          </span>
+          <span class="btn-text"><span>开始打牌</span></span>
+        </button>
+      </div>
+
+      <div class="sub-actions">
+        <button class="btn btn-secondary" id="settingsBtn" type="button">
+          <span class="btn-ico">
+            <svg viewBox="0 0 30 30" fill="none" aria-hidden="true">
+              <path d="M4.5 9.5h21M4.5 20.5h21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="11.5" cy="9.5" r="3.6" fill="#F8EBC8" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="19" cy="20.5" r="3.6" fill="#F8EBC8" stroke="currentColor" stroke-width="2.4"/>
+            </svg>
+          </span>
+          <span class="btn-text"><span>牌局设置</span></span>
+        </button>
+        <button class="btn btn-secondary" id="rulesBtn" type="button">
+          <span class="btn-ico">
+            <svg viewBox="0 0 30 30" fill="none" aria-hidden="true">
+              <path d="M15 8.5C11.8 5.8 8 5 4.5 5v17c3.5 0 7.3.8 10.5 3.5 3.2-2.7 7-3.5 10.5-3.5V5c-3.5 0-7.3.8-10.5 3.5Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M15 8.5v17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M8 11.5h4M18 11.5h4M8 16h4M18 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+            </svg>
+          </span>
+          <span class="btn-text"><span>玩法说明</span></span>
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <!-- ================= 开机启动画面 ================= -->
+  <div class="splash" id="splash" role="button" aria-label="点一下跳过启动画面">
+    <div class="splash-deco" aria-hidden="true">
+      <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="spCloud" width="140" height="86" patternUnits="userSpaceOnUse">
+            <path d="M14 44c0-8 7-13 14-10c1-8 10-12 17-8c4-6 15-5 17 3c7 0 11 6 10 13" fill="none" stroke="#FFE3A6" stroke-opacity=".10" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M24 54h38" stroke="#FFE3A6" stroke-opacity=".07" stroke-width="2" stroke-linecap="round"/>
+            <path d="M86 96c0-7 6-11 12-9c1-7 9-10 15-6c4-5 13-4 15 3c6 0 10 5 9 11" fill="none" stroke="#FFE3A6" stroke-opacity=".08" stroke-width="2.2" stroke-linecap="round"/>
+          </pattern>
+        </defs>
+        <rect width="400" height="200" fill="url(#spCloud)"/>
+      </svg>
+      <i class="sp-dot d1"></i><i class="sp-dot d2"></i><i class="sp-dot d3"></i>
+      <i class="sp-dot d4"></i><i class="sp-dot d5"></i><i class="sp-dot d6"></i>
+    </div>
+    <div class="splash-ring" aria-hidden="true"></div>
+    <!-- 立体「發」牌：内联写死，第一帧就清晰可见（不依赖 JS 牌面组件） -->
+    <div class="splash-tile" aria-hidden="true">
+      <span class="sp-fa">
+      <svg viewBox="0 0 84 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="spFaG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2FAE6C"/><stop offset=".48" stop-color="#12844E"/><stop offset="1" stop-color="#0A5C36"/>
+          </linearGradient>
+          <radialGradient id="spFaGloss" cx=".34" cy=".2" r=".92">
+            <stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".48" stop-color="#FFFFFF" stop-opacity=".2"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="1.5" y="1.5" width="81" height="109" rx="11" fill="#FFFEF8"/>
+        <rect x="1.5" y="1.5" width="81" height="109" rx="11" fill="url(#spFaGloss)"/>
+        <rect x="6" y="6" width="72" height="100" rx="8" fill="none" stroke="#C9A24C" stroke-width="1.6" opacity=".7"/>
+        <text x="42" y="82" text-anchor="middle" font-size="63" font-weight="900"
+              fill="url(#spFaG)" stroke="#0A5232" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke"
+              font-family="'Yuanti SC','YouYuan','STYuanti-SC-Bold','PingFang SC','Noto Sans SC','Source Han Sans SC','Microsoft YaHei',sans-serif">發</text>
+        <circle cx="18" cy="100" r="3.8" fill="#F6CE62" stroke="#A96E12" stroke-width="1"/>
+        <circle cx="18" cy="100" r="1.6" fill="#FFF3C9"/>
+        <circle cx="66" cy="100" r="3.8" fill="#F6CE62" stroke="#A96E12" stroke-width="1"/>
+        <circle cx="66" cy="100" r="1.6" fill="#FFF3C9"/>
+      </svg>
+      </span>
+    </div>
+    <div class="splash-title">欢乐麻将</div>
+    <div class="splash-sub">开局啦！</div>
+    <div class="splash-bar" aria-hidden="true"><i></i></div>
+    <div class="splash-skip">点一下屏幕，马上开始</div>
+  </div>
+</div>
+
+<script src="mj-face.js"></script>
+<script>
+/* ---------- 声音开关：总开关，一键控制 音乐 / 音效 / 语音 ---------- */
+(function(){
+  var K_MUSIC = 'mj_music', K_SFX = 'mj_sfx', K_VOICE = 'mj_voice';
+  var btn = document.getElementById('soundToggle');
+  if(!btn) return;
+  var on = localStorage.getItem(K_MUSIC) !== '0' || localStorage.getItem(K_SFX) !== '0' || localStorage.getItem(K_VOICE) !== '0';
+  function paint(){
+    btn.classList.toggle('is-off', !on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.querySelector('.snd-ico').textContent = on ? '🔊' : '🔇';
+    btn.querySelector('.snd-txt').textContent = on ? '声音：开' : '声音：关';
+  }
+  paint();
+  btn.addEventListener('click', function(){
+    on = !on;
+    localStorage.setItem(K_MUSIC, on ? '1' : '0');
+    localStorage.setItem(K_SFX, on ? '1' : '0');
+    localStorage.setItem(K_VOICE, on ? '1' : '0');
+    paint();
+  });
+})();
+
+/* ---------- 开场播报：Web Audio 小旋律 + 系统中文语音「欢乐麻将，开局啦！」 ----------
+   安卓 WebView 常要求先有用户手势才能出声：先尝试直接播，被拦就在首次点按时补播。 */
+(function(){
+  var audioCtx = null, spoken = false, chimePlayed = false, voiceOn = localStorage.getItem('mj_voice') !== '0';
+  var sfxOn = localStorage.getItem('mj_sfx') !== '0';
+
+  function getCtx(){
+    if (audioCtx) return audioCtx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch(e){ audioCtx = null; }
+    return audioCtx;
+  }
+  function chime(){
+    if (chimePlayed || !sfxOn) return;
+    var c = getCtx();
+    if (!c || c.state !== 'running') return;
+    chimePlayed = true;
+    var t = c.currentTime + 0.02;
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach(function(f, i){
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = i === notes.length - 1 ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * 0.11);
+      g.gain.exponentialRampToValueAtTime(0.16, t + i * 0.11 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.11 + 0.42);
+      o.connect(g); g.connect(c.destination);
+      o.start(t + i * 0.11); o.stop(t + i * 0.11 + 0.46);
+    });
+  }
+  function speak(){
+    if (spoken || !voiceOn) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      var sy = window.speechSynthesis;
+      var u = new SpeechSynthesisUtterance('欢乐麻将，开局啦！');
+      var list = sy.getVoices() || [], pick = null, i;
+      for (i = 0; i < list.length; i++) {
+        if (/zh|cmn/i.test((list[i].lang || '') + ' ' + (list[i].name || ''))) { pick = list[i]; break; }
+      }
+      if (pick) { u.voice = pick; u.lang = pick.lang; } else { u.lang = 'zh-CN'; }
+      u.rate = 1; u.pitch = 1; u.volume = 1;
+      sy.cancel(); sy.speak(u);
+      spoken = true;
+    } catch(e){}
+  }
+  function tryPlay(){
+    var c = getCtx();
+    if (c && c.state === 'suspended') {
+      try { c.resume().then(function(){ chime(); }).catch(function(){}); } catch(e){}
+    } else {
+      chime();
+    }
+    speak();
+  }
+  /* 点击任意位置：跳过启动画面 + 解锁音频补播 */
+  var splash = document.getElementById('splash');
+  var done = false;
+  /* 开屏只在「冷启动」播一次：同一次会话里从设置 / 规则页返回时直接显示主菜单 */
+  var warm = false;
+  try {
+    warm = sessionStorage.getItem('mj_splash_seen') === '1';
+    sessionStorage.setItem('mj_splash_seen', '1');
+  } catch(e){}
+
+  function hideSplash(){
+    if (done) return; done = true;
+    var c = getCtx();
+    if (c && c.state === 'suspended') { try { c.resume(); } catch(e){} }
+    chime(); speak();
+    splash.classList.add('hide');
+    setTimeout(function(){ splash.hidden = true; }, 300);
+  }
+
+  if (warm) {
+    /* 返回主界面：不重播开屏动画 / 开机语音 */
+    done = true;
+    splash.hidden = true;
+    splash.classList.add('hide');
+    document.documentElement.classList.add('no-splash');
+  } else {
+    window.addEventListener('load', function(){ setTimeout(tryPlay, 80); });
+    splash.addEventListener('click', hideSplash);
+    splash.addEventListener('touchstart', function(){ if (done) return; }, { passive: true });
+    /* 约 1.2 秒自动关闭（保留点击跳过） */
+    setTimeout(hideSplash, 1200);
+  }
+  /* 首次手势兜底解锁（有些 WebView 只认 pointerdown） */
+  ['pointerdown','keydown'].forEach(function(ev){
+    document.addEventListener(ev, function once(){
+      var c = getCtx();
+      if (c && c.state === 'suspended') { try { c.resume().then(function(){ if (!warm) chime(); }); } catch(e){} }
+      if (!warm && (!spoken || !chimePlayed)) tryPlay();
+      document.removeEventListener(ev, once);
+    }, { passive: true });
+  });
+})();
+
+/* ---------- 页面跳转 ---------- */
+(function(){
+  var start = document.getElementById('startBtn');
+  if(start) start.addEventListener('click', function(){ location.href = 'table.html'; });
+  var rules = document.getElementById('rulesBtn');
+  if(rules) rules.addEventListener('click', function(){ location.href = 'rules.html'; });
+  var st = document.getElementById('settingsBtn');
+  if(st) st.addEventListener('click', function(){ location.href = 'settings.html'; });
+  /* PWA：http/https 下注册离线缓存 */
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

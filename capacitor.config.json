@@ -2,6 +2,7 @@
   "appId": "com.huanle.mahjong",
   "appName": "欢乐麻将",
   "webDir": "www",
+  "backgroundColor": "#04120C",
   "server": {
     "androidScheme": "https"
   }

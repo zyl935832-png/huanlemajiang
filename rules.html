@@ -15,7 +15,8 @@
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
   /* 真机防误触：禁下拉刷新 / 禁长按选中与系统复制菜单 */
-  html,body{height:100%;-webkit-text-size-adjust:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  html{background:#04120C;height:100%;}
+  html,body{height:100%;width:100%;margin:0;background-color:#04120C;-webkit-text-size-adjust:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   body{
     background:#04120C;
     color:#F4EBD6;
@@ -34,6 +35,7 @@
     max-width:480px;
     min-height:100vh;
     min-height:100dvh;
+    background-color:#0B2A1C;
     padding:0 0 calc(18px + env(safe-area-inset-bottom));
     background:
       radial-gradient(120% 55% at 50% 12%, #1C5238 0%, rgba(28,82,56,0) 62%),
@@ -52,6 +54,8 @@
     box-shadow:inset 0 0 0 6px rgba(0,0,0,.18), inset 0 0 120px rgba(0,0,0,.35);
   }
 
+  /* 深玉绿底色兜底：任何安全区/刘海缝隙都不会露出系统白底 */
+  .screen{background-color:#0B2A1C;}
   .page{position:relative;z-index:1;padding:10px 10px 0;display:flex;flex-direction:column;gap:12px;}
 
   /* ============ 顶部标题 ============ */

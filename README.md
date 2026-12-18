@@ -1,7 +1,20 @@
 # 欢乐麻将 · 长辈专用无广告单机麻将
 
-纯单机、零广告、大字体、防误触的四人麻将（大众麻将 / 推倒胡简化版）。
-1 名玩家 + 3 家电脑，支持自摸、点炮、碰、明杠、暗杠；一局一结算，语音报牌，全合成音效。
+纯单机、零广告、大字体、防误触的四人麻将（大众麻将 / 推倒胡简化版），**横屏布局**。
+1 名玩家 + 3 家电脑，支持自摸、点炮、碰、明杠、暗杠；一局一结算，角色报牌，真实音频包（缺失时自动回退合成音/系统语音）。
+
+## 本版本新增（v15 · 真全屏沉浸 / 角色头像 / 开局演出 / 专属特效）
+
+- **真全屏沉浸**：四张网页从 `html/body` 起铺满屏幕，无白边、无顶部灰条；CI 在生成安卓工程后自动给 `MainActivity.java` 注入沉浸代码（`WindowInsetsControllerCompat` 隐藏状态栏/导航栏 + 旧版 `IMMERSIVE_STICKY` 兜底），并在 `styles.xml` 打开 `windowLayoutInDisplayCutoutMode=shortEdges` 铺满刘海/挖孔，同时保留 `sensorLandscape` 横屏；来电等系统弹窗不受影响。
+- **开屏只在冷启动播一次**：用 `sessionStorage.mj_splash_seen` 记录，从设置/规则页返回主界面不再重播开屏动画与开机语音（首帧即隐藏，不闪一下）。
+- **顶栏信息层级**：缩小并弱化「剩 X 张」，突出「第 X 局 / 用时」。
+- **每局开局演出**：中央 `3 → 2 → 1 → 开局！` 倒计时（约 2.1 秒）→ 摇两颗骰子并高亮起手方位 → 四角立体绿色牌墙逐张扣减、手牌逐张发出（约 1.3 秒），「再来一局」同样完整播放。
+- **6 位固定角色 + 真实头像**：张叔 / 二妞 / 李阿姨 / 赵奶奶 / 王大爷 / 大刘，名字、性别、年龄、头像 `avatars/<id>.png`、语音目录 `voiceDir` 一一绑定；每局随机抽 3 位，玩家固定「我 · 东」；头像圆形裁剪，图片加载失败回退同性别、同年龄段卡通头像。
+- **牌河修复**：左牌河最左一张不再被裁切；牌多时先等比缩小，左右牌河放不下折两行，上下牌河始终单行并保持居中。
+- **五种专属特效**（约 1.35 秒自动消散、不挡视线）：碰 = 金红「碰」印章 + 粒子；明杠 = 赤红「明杠」+ 粒子；暗杠 = 翠绿「暗杠」+ 粒子；胡了 = 金红大字「胡了！」+ 烟花金环；自摸 = 金绿大字「自摸！」+ 烟花金环；均带轻微震屏与各自音效。
+- **完整音频包已接入（2026-12-18 晚）**：`audio/fx/` 13 个音效/BGM + 6 位角色 × 34 张牌 = 204 个报牌 mp3 全部核对匹配。背景乐循环播放 `audio/fx/bgm_loop.mp3`（ease-out 淡入到 30% 音量，受「背景音乐」开关控制；缺文件回退五声音阶合成；重复的 `bgm.mp3` 不引用）；新增 `shuffle.mp3`（洗牌）、`tile_clack.mp3`（选牌/出牌落桌）、`hu_win_chime.mp3`（结算胡牌喜庆提示）；报牌缺失时 `VOICE.tts(text, cast)` 按 6 个角色各自的 pitch / rate 兜底；我方出牌闲置约 10 秒播「我等得花儿都谢了」。详见 `audio/配音文件清单.txt`。
+- **离线缓存（`sw.js` = `huanle-mahjong-v5`）**：安装期只预缓存核心页面、三张图标、6 张头像与 12 个常用 `audio/fx` 音效/背景乐（不含 `bgm.mp3`）；204 个 `audio/voice/**/*.mp3` 不参与安装期预缓存，改为首次播放时按需写入运行时缓存，断网后照常可播。
+- 上一版已有：三张桌面图标（`icon-512.png` / `icon-192.png` / `icon-foreground-512.png`，本轮保持不动）、横屏主界面/牌桌/设置/规则、34 张牌面重绘、8 项积分规则弹窗、8 秒出牌建议与 20 秒托管、结算与晒战绩分享卡。
 
 ## 一、文件说明
 
@@ -9,14 +22,15 @@
 | --- | --- |
 | `index.html` | 统一入口（主界面），与 `main.html` 内容一致 |
 | `main.html` | 主界面镜像，保留兼容 |
-| `table.html` | 牌桌（14 张手牌、两步出牌、碰杠胡、结算与「晒战绩」） |
+| `table.html` | 牌桌（开局演出、14 张手牌、两步出牌、碰杠胡特效、结算与「晒战绩」） |
 | `settings.html` | 牌局设置（速度 / 底分 / 三项声音 / 战绩统计与分享卡） |
 | `rules.html` | 玩法说明 |
 | `mj-face.js` | 34 张麻将牌面 SVG 组件 |
-| `manifest.json`、`sw.js`、`icon-192.png`、`icon-512.png` | PWA：可「添加到主屏幕」、离线可玩 |
-| `audio/` | 可选。放入 `wan1.mp3` 等真人配音文件即可自动替换机器音 |
-| `package.json`、`capacitor.config.json` | Capacitor 安卓壳配置 |
-| `.github/workflows/build-apk.yml` | 推代码自动打 APK |
+| `avatars/` | 6 位角色真实头像（`zhangshu.png` / `er_niu.png` / `li_ayi.png` / `zhao_nainai.png` / `wang_daye.png` / `daliu.png`），已加入 `sw.js` 离线缓存 |
+| `audio/` | 完整声音包：`audio/fx/` 13 个音效/BGM（`bgm_loop` 为背景乐，`bgm.mp3` 为未使用重复文件）；`audio/voice/<voiceDir>/*.mp3` 6 位角色 × 34 张牌共 204 个报牌。清单与回退规则见 `audio/配音文件清单.txt` |
+| `manifest.json`、`sw.js`、`icon-192.png`、`icon-512.png`、`icon-foreground-512.png` | PWA：可「添加到主屏幕」、离线可玩；`icon-foreground-512.png` 是安卓自适应图标前景（透明底） |
+| `package.json`、`capacitor.config.json` | Capacitor 安卓壳配置（`backgroundColor: #04120C` 避免启动白闪） |
+| `.github/workflows/build-apk.yml` | 推代码自动打 APK（含横屏、沉浸全屏、刘海适配、头像与图标注入） |
 
 ## 二、本地试玩
 
@@ -31,20 +45,23 @@ python -m http.server 8765 --bind 127.0.0.1
 
 1. 新建 GitHub 仓库，把「需要上传的文件」推到 `main` 分支。
 2. 仓库 → Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`、目录 `/ (root)`，保存。
-3. 一两分钟后访问 `https://你的用户名.github.io/仓库名/`，手机浏览器菜单里选「添加到主屏幕」，之后全屏竖屏、离线可玩。
+3. 一两分钟后访问 `https://你的用户名.github.io/仓库名/`，手机浏览器菜单里选「添加到主屏幕」，之后全屏横屏、离线可玩（6 张头像与 12 个 `audio/fx` 音效随 `huanle-mahjong-v5` 预缓存；204 个角色报牌在首次播放时按需缓存）。
 
 ## 四、云端自动打 APK
 
 推到 `main` 分支或在 Actions 页面手动点「Run workflow」，工作流会自动：
 
-1. 装 Node 20 + Java 17 + Android SDK；
-2. 把四个 HTML、`mj-face.js`、`manifest.json`、`sw.js` 和两张图标复制到 `www/`；
+1. 装 Node 20 + Java 17 + Android SDK（`packages: 'platform-tools'` 显式声明）；
+2. 把四个入口页面（`index.html` / `table.html` / `rules.html` / `settings.html`）、`mj-face.js`、`manifest.json`、`sw.js`、三张图标，以及 `avatars/`、`audio/`（整目录复制，含 `audio/fx` 的 13 个 mp3 与 `audio/voice` 的 6 个角色目录 × 34 个 mp3）复制到 `www/`；
 3. `npx cap add android` + `npx cap sync android`；
-4. `./gradlew assembleDebug`；
-5. 上传产物 `app-debug.apk`。
+4. 修改生成的 `AndroidManifest.xml`，给 `.MainActivity` 加 `android:screenOrientation="sensorLandscape"`（锁定横屏）；
+5. 重写 `MainActivity.java` 注入沉浸全屏（`WindowInsetsControllerCompat` + `IMMERSIVE_STICKY` 兜底），并给 `res/values*/styles.xml` 所有主题加 `windowLayoutInDisplayCutoutMode=shortEdges`（铺满刘海/挖孔）；
+6. 用 Pillow 从 `icon-512.png` / `icon-foreground-512.png` 生成 mdpi~xxxhdpi 五套 `ic_launcher.png`（圆角方）、`ic_launcher_round.png`（圆形）、`ic_launcher_foreground.png`（108dp 自适应前景），覆盖 Capacitor 默认的蓝色 X 图标，并把自适应底色改为深玉绿 `#0B4A34`；
+7. `./gradlew assembleDebug`；
+8. 上传产物 `app-debug.apk`。
 
 构建完成后：仓库 → Actions → 点开最近一次 `Build Android APK` → 页面底部 Artifacts 里下载 `app-debug-apk.zip`，解压得到 `app-debug.apk`，发到手机安装（需允许「安装未知来源应用」）。这是 debug 签名包，适合自用；上架商店需要另外配置正式签名。
 
 ## 五、以后改了代码怎么办
 
-改完 `www/` 对应的文件（即根目录下的 HTML/JS/图标）后直接推送到 `main`，Actions 会自动重新打一版新的 APK；网页端刷新即可生效（Service Worker 为联网优先策略，不会卡旧缓存）。
+改完根目录的文件（HTML / JS / 头像 / 音频 / 图标）后直接推送到 `main`，Actions 会自动重新打一版新的 APK；网页端刷新即可生效（Service Worker 对页面/音效为联网优先，对 204 个角色报牌为联网优先 + 运行时按需缓存，断网回退缓存，不会卡旧缓存）。若改了网页资源，请同时把 `sw.js` 的 `CACHE` 版本号加一（当前 `huanle-mahjong-v5`）。
