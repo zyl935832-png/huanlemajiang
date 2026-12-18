@@ -1380,6 +1380,20 @@
       bell(t + 0.64, 1318.5, 0.26, 0.14, sfxBus);
     }
 
+    /* 发牌：牌面掠过桌面 / 落手的短促「嗒唰」轻响（连续发牌时按节奏一声接一声，清脆柔和） */
+    var dealFlip = 0;
+    function dealTick() {
+      if (!sfxOn || !ac()) return;
+      var t = ctx.currentTime + 0.004;
+      dealFlip++;
+      var odd = (dealFlip & 1) === 1;
+      var f = (odd ? 3600 : 4300) + Math.random() * 800;
+      /* 高频气声（牌与牌摩擦）+ 很短的木质音头（牌落到桌布上），分奇偶轮换音高，避免机械重复 */
+      hiss(t, 0.024 + Math.random() * 0.008, odd ? 0.10 : 0.082, 'bandpass', f, 1.2);
+      tone(t, odd ? 1080 : 1260, odd ? 720 : 860, 0.026, odd ? 0.095 : 0.078, 'triangle');
+      if (dealFlip % 4 === 0) hiss(t + 0.007, 0.03, 0.055, 'lowpass', 1500, 0.7);
+    }
+
     /* 碰 / 明杠 / 暗杠 / 胡 / 自摸：各自不同的合成音（没放 mp3 时的回退） */
     function fx(kind) {
       if (!sfxOn || !ac()) return;
@@ -1574,6 +1588,19 @@
       });
     }
 
+    /* 动作音效 / 喊话时压低背景乐（ducking）：约 0.11 秒压到 0.12，约 1.25 秒后柔和回到 0.30 */
+    var BGM_DUCK = 0.12;
+    var bgmDuckTimer = null;
+    function duck(ms) {
+      if (!bgmEl || bgmState === 'fail') return;
+      if (bgmDuckTimer) { clearTimeout(bgmDuckTimer); bgmDuckTimer = null; }
+      if (!bgmEl.paused) fadeBgm(BGM_DUCK, 110);
+      bgmDuckTimer = setTimeout(function () {
+        bgmDuckTimer = null;
+        if (musicOn && musicWanted && bgmEl && !bgmEl.paused && bgmState !== 'fail') fadeBgm(BGM_VOL, 450);
+      }, ms || 1250);
+    }
+
     function stopMusic() {
       musicWanted = false;
       stopSynthMusic();
@@ -1608,8 +1635,10 @@
       draw: draw,
       tick: tick,
       dice: dice,
+      dealTick: dealTick,
       fx: fx,
       pop: pop,
+      duck: duck,
       isMusicOn: function () { return musicOn; },
       isSfxOn: function () { return sfxOn; },
       isVoiceOn: function () { return voiceOn; },
@@ -1626,7 +1655,6 @@
       setSfx: function (v) {
         sfxOn = !!v;
         localStorage.setItem('mj_sfx', sfxOn ? '1' : '0');
-        if (!sfxOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
       },
       resumeMusic: function () { if (musicOn && musicWanted === false) startMusic(); },
       /* 调试 / 自动化核对：当前背景乐是真实文件还是合成回退 */
@@ -1648,7 +1676,7 @@
           /* 真实 BGM 正在播、或合成背景乐已排程时不要重复启动 */
           if (!musicTimer && !(bgmEl && !bgmEl.paused)) startMusic();
         }
-        else { stopMusic(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+        else { stopMusic(); }
         if (!voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
       }
     };
@@ -1659,8 +1687,10 @@
      - 电脑玩家报牌优先按角色目录取：audio/voice/<voiceDir>/<牌码>.mp3
        例：audio/voice/zhangshu/wan7.mp3（张叔念七萬）、audio/voice/er_niu/zhong.mp3（二妞念红中）
        voiceDir 与角色 / 性别 / 头像在 CAST 表中严格绑定，详见 audio/配音文件清单.txt
-     - 动作与流程音效在 AUDIO 层统一走 audio/fx/<name>.mp3（碰/明杠/暗杠/胡/自摸/骰子/烟花/催促）
-     - 没有文件就静默降级：报牌回退 speechSynthesis（挑自然度最高的中文音色），音效回退 Web Audio 合成
+     - 「我 · 东」报牌：从本局没上场的 3 位角色里借一个语音包（G.meVoice，优先男声大刘→张叔→王大爷），
+       走同一套 audio/voice/<voiceDir>/<牌码>.mp3；名字和头像仍是「我」，找不到文件再回退系统 TTS
+     - 动作与流程音效在 AUDIO 层统一走 audio/fx/<name>.mp3（碰/明杠/暗杠/胡/自摸/骰子/烟花/催促/洗牌/落牌/胡牌提示）
+     - 没有文件就静默降级：报牌回退 speechSynthesis（挑自然度最高的中文音色 + 按角色 pitch/rate），音效回退 Web Audio 合成
      ===================================================================== */
   var CUE_TEXT = { peng: '碰', gang: '杠', hu: '胡' };
   /* 牌名念法微调：单字「中 / 发 / 东」容易听混，念成完整叫法 */
@@ -1729,23 +1759,56 @@
       return CAST_TTS[cast.voiceDir] || CAST_TTS[cast.id] || null;
     }
 
-    /* 系统 TTS：传入 cast 时按角色区分音高 / 语速；不传则用中性值（提示语、催促语） */
-    function tts(text, cast) {
+    /* 系统 TTS：传入 cast 时按角色区分音高 / 语速；不传则用中性值（提示语、催促语）
+       - 动作喊话（opts.shout）优先开口：先取消旧话，稍等片刻再 speak，避免被紧随其后的 cancel 吞掉；
+       - 喊话进行中（约 1 秒内）夹进来的普通报牌只排队，不调用 cancel，防止把「碰！/胡了！」拦腰打断 */
+    var ttsTimer = null, ttsSeq = 0, shoutUntil = 0;
+    function tts(text, cast, opts) {
       if (!text) return;
       if (!('speechSynthesis' in window)) return;
       try {
         var sy = window.speechSynthesis;
-        sy.cancel();
+        opts = opts || {};
+        var isShout = !!opts.shout;
+        var inShout = !isShout && Date.now() < shoutUntil;
+        if (isShout) shoutUntil = Date.now() + 1050;
         var u = new SpeechSynthesisUtterance(text);
         var v = pick();
         if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'zh-CN'; }
         var pf = ttsProfile(cast);
-        u.rate = pf ? pf.rate : 1;
+        u.rate = pf ? (isShout ? Math.min(1.15, pf.rate * 1.05) : pf.rate) : (isShout ? 1.05 : 1);
         u.pitch = pf ? pf.pitch : 1;
         u.volume = 1;
-        sy.speak(u);
-        stats.tts++;
+        if (inShout) {
+          /* 正在喊「碰 / 杠 / 胡了 / 自摸」：新报牌排在后面，不打断 */
+          if (ttsTimer) {
+            setTimeout(function () { try { sy.speak(u); stats.tts++; } catch (e) {} }, 70);
+          } else {
+            sy.speak(u);
+            stats.tts++;
+          }
+          return;
+        }
+        var seq = ++ttsSeq;
+        if (ttsTimer) { clearTimeout(ttsTimer); ttsTimer = null; }
+        sy.cancel();
+        /* Chrome / Android WebView：cancel 后立刻 speak 偶尔会被丢掉，短暂等待后开口更稳 */
+        ttsTimer = setTimeout(function () {
+          ttsTimer = null;
+          if (seq !== ttsSeq) return;
+          try {
+            if (sy.paused) sy.resume();
+            sy.speak(u);
+            stats.tts++;
+          } catch (e) {}
+        }, isShout ? 40 : 55);
       } catch (e) {}
+    }
+
+    /* 动作喊话：碰 / 明杠 / 暗杠 / 胡了 / 自摸（受「人声报牌」开关控制，不受音效文件有无影响） */
+    function shout(text, cast) {
+      if (!text || !SFX.isVoiceOn()) return;
+      tts(text, cast, { shout: true });
     }
 
     function markFail(c) {
@@ -1768,8 +1831,9 @@
       return c;
     }
 
-    /* 统一播放：文件存在就播文件；不存在 / 被自动播放策略拒绝 → 返回 false，由调用方静默回退 */
-    function playUrl(url) {
+    /* 统一播放：文件存在就播文件；不存在 / 被自动播放策略拒绝 → 返回 false，由调用方静默回退
+       vol 可选：动作音效传 1.0 拉满，普通报牌默认 0.95 */
+    function playUrl(url, vol) {
       var pf = prefixOf(url);
       var st = pre[pf] || (pre[pf] = { miss: 0, hit: 0 });
       /* 该目录连续 8 个文件都不存在且从未命中：认为这个目录没放素材，不再发请求（避免 404 刷屏） */
@@ -1777,6 +1841,7 @@
       var c = getSlot(url);
       if (!c) return Promise.resolve(false);
       if (c.state === 'fail') return Promise.resolve(false);
+      if (vol != null) { try { c.el.volume = Math.max(0, Math.min(1, vol)); } catch (e) {} }
       var p;
       try {
         c.el.currentTime = 0;
@@ -1802,10 +1867,11 @@
       playUrl(DIR + key + '.mp3').then(function (ok) { if (!ok) tts(text, cast); });
     }
 
-    /* 报牌：audio/voice/<voiceDir>/<tile>.mp3 → 旧版 audio/<tile>.mp3 → 系统语音（按角色音色兜底） */
+    /* 报牌：audio/voice/<voiceDir>/<tile>.mp3 → 旧版 audio/<tile>.mp3 → 系统语音（按角色音色兜底）
+       「我 · 东」用本局从没上场的角色里借来的报牌语音包（G.meVoice.voiceDir），名字和头像仍是「我」 */
     function sayTile(code, pi) {
       if (!SFX.isVoiceOn()) return;
-      var cast = (pi != null && G && G.cast) ? G.cast[pi] : null;
+      var cast = actorOf(pi == null ? 0 : pi);
       var txt = SAY_FIX[code] || speechOf(code);
       if (cast && cast.voiceDir) {
         playUrl(DIR + 'voice/' + cast.voiceDir + '/' + code + '.mp3').then(function (ok) {
@@ -1819,6 +1885,7 @@
     return {
       say: say,
       tts: tts,
+      shout: shout,
       playUrl: playUrl,
       name: voiceName,
       stats: stats,
@@ -1852,12 +1919,14 @@
       tile_clack: 'audio/fx/tile_clack.mp3',
       hu_win_chime: 'audio/fx/hu_win_chime.mp3'
     };
+    /* 五个动作音效把音量拉满（0.95~1.0），在手机小喇叭上也清晰突出；其余音效 0.95 */
+    var FX_VOL = { peng: 1, minggang: 1, angang: 1, hu: 1, zimo: 1 };
     /* 音效类：受「麻将音效」开关控制；mp3 不存在则执行 fallback（Web Audio 合成 / 系统语音） */
     function fx(name, fallback) {
       if (!SFX.isSfxOn()) return Promise.resolve(false);
       var url = FX_URL[name];
       if (!url) { if (fallback) fallback(); return Promise.resolve(false); }
-      return VOICE.playUrl(url).then(function (ok) {
+      return VOICE.playUrl(url, FX_VOL[name] != null ? FX_VOL[name] : 0.95).then(function (ok) {
         if (!ok && fallback) fallback();
         return ok;
       });
@@ -1875,7 +1944,8 @@
   /* =====================================================================
      一·七、碰 / 明杠 / 暗杠 / 胡了 / 自摸 专属特效（约 1.35 秒自动消散）
      - 大字印章（金红 / 翠绿区分）+ 粒子爆裂 + 胡牌烟花 + 轻微震屏
-     - 音效优先 audio/fx/<kind>.mp3，没有文件回退合成音 + 系统语音
+     - 声音：audio/fx/<kind>.mp3 音量拉满 + 合成层叠加 + 清晰人声喊话（碰！/ 明杠！/ 暗杠！/ 胡了！/ 自摸！）；
+             同时把古筝 BGM 压低到 0.12，约 1.25 秒后柔和恢复到 0.30，动作声特别突出
      ===================================================================== */
   var FX = (function () {
     var layer = document.getElementById('fxLayer');
@@ -1908,6 +1978,9 @@
       if (screenEl) screenEl.classList.remove('shake');
     }
 
+    /* 五种动作的喊话台词：字字分明、响亮（受「人声报牌」开关控制） */
+    var SHOUT = { peng: '碰！', minggang: '明杠！', angang: '暗杠！', hu: '胡了！', zimo: '自摸！' };
+
     function play(kind, opts) {
       var cfg = CFG[kind];
       if (!cfg || !layer) return;
@@ -1929,15 +2002,17 @@
         void screenEl.offsetWidth;
         screenEl.classList.add('shake');
       }
-      /* 音效：优先真实 mp3 文件，无文件回退合成音 + 系统语音（按出牌角色音色） */
-      var actor = (opts.pi != null && G.cast) ? G.cast[opts.pi] : null;
-      AUDIO.fx(kind, function () {
-        SFX.fx(kind);
-        if (SFX.isVoiceOn()) {
-          VOICE.tts(kind === 'zimo' ? '自摸' : (kind === 'hu' ? '胡' : (kind === 'peng' ? '碰' : '杠')), actor);
-        }
-      });
+      /* 出牌 / 鸣牌的角色（自己则用 G.meVoice 借来的音色；只影响音高，不改名字头像） */
+      var actor = actorOf(opts.pi);
+      /* ① 背景乐让路：动作音效与喊话期间把古筝 BGM 压到 0.12，约 1.25 秒后柔和回到 0.30 */
+      SFX.duck(1250);
+      /* ② 动作音效：合成层 + 真实 mp3 同时叠上（音量 1.0），mp3 存在或缺失都保证听得见 */
+      if (SFX.isSfxOn()) SFX.fx(kind);
+      AUDIO.fx(kind, null);
       if (cfg.fire) AUDIO.fx('firework', function () { SFX.pop(); });
+      /* ③ 喊话：无论 mp3 是否存在，都用清晰人声喊出「碰！/ 明杠！/ 暗杠！/ 胡了！/ 自摸！」；
+            喊话优先开口并受保护，紧随其后的报牌不会把它 cancel 打断 */
+      VOICE.shout(SHOUT[kind], actor);
       timer = setTimeout(clear, 1350);
     }
 
@@ -1982,6 +2057,26 @@
     var c = G.cast && G.cast[pi];
     return c ? c.name : SEATS[pi];
   }
+  /* 谁在说话：0 号位「我」用本局借来的语音包（G.meVoice），电脑玩家用各自角色 */
+  function actorOf(pi) {
+    if (pi === 0) return G.meVoice || null;
+    return (G.cast && G.cast[pi]) ? G.cast[pi] : null;
+  }
+
+  /* 「我 · 东」的报牌声：从本局没上场的 3 位角色里借一位的语音包（只借 voiceDir，名字仍是「我」、头像不变）
+     - 默认优先男声：大刘 daliu → 张叔 zhangshu → 王大爷 wang_daye → 李阿姨 → 赵奶奶 → 二妞
+     - 设置页「我的报牌声」可改第一优先（localStorage.mj_me_voice）；若那位恰好在本局上场，自动顺延到下一位 */
+  var ME_VOICE_PREF = ['daliu', 'zhangshu', 'wang_daye', 'li_ayi', 'zhao_nainai', 'er_niu'];
+  function meVoiceOrder() {
+    var order = ME_VOICE_PREF.slice();
+    var pref = '';
+    try { pref = localStorage.getItem('mj_me_voice') || ''; } catch (e) {}
+    if (pref && pref !== 'auto' && order.indexOf(pref) >= 0) {
+      order.splice(order.indexOf(pref), 1);
+      order.unshift(pref);
+    }
+    return order;
+  }
   function pickCast() {
     var pool = CAST.slice(), i, j, t;
     for (i = pool.length - 1; i > 0; i--) {
@@ -1989,9 +2084,18 @@
       t = pool[i]; pool[i] = pool[j]; pool[j] = t;
     }
     var picked = pool.slice(0, 3);
+    var rest = pool.slice(3);
+    var order = meVoiceOrder(), meVoice = null, k;
+    for (k = 0; k < order.length && !meVoice; k++) {
+      for (j = 0; j < rest.length; j++) {
+        if (rest[j].voiceDir === order[k]) { meVoice = rest[j]; break; }
+      }
+    }
+    if (!meVoice) meVoice = rest[0] || null;
     return {
       cast: [null, picked[0], picked[1], picked[2]],
-      names: ['我', picked[0].name, picked[1].name, picked[2].name]
+      names: ['我', picked[0].name, picked[1].name, picked[2].name],
+      meVoice: meVoice
     };
   }
   function fallbackStyle(c) {
@@ -2203,6 +2307,7 @@
     selAt: 0,
     names: [],
     cast: [],
+    meVoice: null,
     intro: false,
     introText: '',
     dealing: false,
@@ -3186,7 +3291,7 @@
     });
   }
 
-  /* 快速发牌：每人 13 张逐张出现（约 1.25s），庄家多 1 张，最后自动理顺手牌 */
+  /* 快速发牌：每人 13 张逐张出现（约 1.8s，边走牌边响「欻欻欻」），庄家多 1 张，最后自动理顺手牌 */
   async function dealTiles(gen, dealer) {
     var order = [0, 1, 2, 3];
     var r, i, p, t;
@@ -3199,11 +3304,14 @@
         if (p === 0) renderHand(); else updateCounts();
         renderWalls();
         renderWind();
-        await sleep(24);
+        /* 发牌「欻欻欻」：每发出一张牌同步轻响一声，一直响到 52 张发完（受麻将音效开关控制） */
+        SFX.dealTick();
+        await sleep(30);
       }
     }
     if (gen !== G.gen) return false;
     var extra = G.wall.pop();
+    SFX.dealTick();
     if (dealer === 0) G.drawn = extra;
     else G.players[dealer].hand.push(extra);
     for (i = 0; i < 4; i++) sortHand(G.players[i].hand);
@@ -3227,6 +3335,7 @@
     var cast = pickCast();
     G.cast = cast.cast;
     G.names = cast.names;
+    G.meVoice = cast.meVoice;
     G.auto = false;
     G.suggest = null;
     paintAuto();
@@ -3255,7 +3364,7 @@
     /* 开局洗牌：优先真实 shuffle.mp3，缺文件回退合成洗牌声 */
     AUDIO.fx('shuffle', function () { SFX.shuffle(); });
 
-    /* 开局过渡：3-2-1 倒计时（约 2.1s）→ 摇骰子 → 发牌（约 1.5s）→ 正式出牌 */
+    /* 开局过渡：3-2-1 倒计时（约 2.1s）→ 摇骰子 → 发牌（约 1.8s，带欻欻欻）→ 正式出牌 */
     (async function () {
       var ok = await showCountdown(gen);
       if (!ok || gen !== G.gen) { if (gen === G.gen) G.intro = false; return; }
@@ -3426,7 +3535,7 @@
   });
 
   /* ---------------- 启动 ---------------- */
-  window.__MJ_DEBUG__ = { tingTiles: tingTiles, canHu: canHu, fanOf: fanOf, isWin: isWin, SFX: SFX, VOICE: VOICE, AUDIO: AUDIO, FX: FX, CAST: CAST, SET: SET, loadSet: loadSet, recommendDiscard: recommendDiscard, setAuto: setAuto, pickCast: pickCast, makeAvatar: makeAvatar, fallbackStyle: fallbackStyle, renderAll: renderAll, renderWalls: renderWalls, beginTurn: beginTurn, startRound: startRound };
+  window.__MJ_DEBUG__ = { tingTiles: tingTiles, canHu: canHu, fanOf: fanOf, isWin: isWin, SFX: SFX, VOICE: VOICE, AUDIO: AUDIO, FX: FX, CAST: CAST, SET: SET, loadSet: loadSet, recommendDiscard: recommendDiscard, setAuto: setAuto, pickCast: pickCast, actorOf: actorOf, makeAvatar: makeAvatar, fallbackStyle: fallbackStyle, renderAll: renderAll, renderWalls: renderWalls, beginTurn: beginTurn, startRound: startRound };
 
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;

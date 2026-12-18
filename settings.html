@@ -226,8 +226,17 @@
     margin-top:10px;padding-top:10px;
     border-top:1px dashed rgba(180,138,46,.5);
   }
-  .voice-line .vl{font-size:15px;font-weight:700;color:#6A5330;line-height:1.4;}
+  .voice-line .vl{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:#6A5330;line-height:1.4;white-space:nowrap;}
   .voice-line .vl b{color:#3A2A12;}
+  /* 我的报牌声下拉：从本局没上场的 3 位角色里借一位的真人语音包（名字头像仍是「我」） */
+  .mv-select{
+    min-height:44px;padding:0 8px;border-radius:10px;
+    border:1.5px solid #B99355;
+    font-family:inherit;font-size:17px;font-weight:800;color:#3A2A12;
+    background:linear-gradient(180deg,#FBF0D6,#EBD6A8);
+    box-shadow:0 2px 0 #8E6C36,inset 0 1px 0 rgba(255,250,230,.8);
+  }
+  .mv-select:focus{outline:2px solid #FFD777;outline-offset:1px;}
   .test-btn{
     flex:0 0 auto;
     min-height:48px;padding:0 16px;
@@ -544,9 +553,11 @@
     .sw{width:48px;height:27px;border-radius:14px;}
     .sw i{width:19px;height:19px;}
     .row.on .sw i{transform:translateX(21px);}
-    .voice-line{margin-top:4px;padding-top:4px;}
-    .voice-line .vl{font-size:13.5px;}
-    .test-btn{min-height:38px;padding:0 14px;font-size:16px;border-radius:10px;}
+    .voice-line{margin-top:4px;padding-top:4px;gap:6px;}
+    .voice-line .vl{font-size:13.5px;gap:4px;}
+    .mv-lead{display:none;}
+    .mv-select{min-height:38px;padding:0 3px;font-size:14px;border-radius:9px;}
+    .test-btn{min-height:38px;padding:0 10px;font-size:15px;border-radius:10px;}
 
     /* 4 我的战绩 */
     .stats{gap:6px;margin-top:0;}
@@ -602,6 +613,7 @@
     .opt-main b{font-size:20px;}
     .opt-main em{font-size:14px;line-height:1.3;}
     .check{position:static;}
+    .mv-select{min-height:40px;font-size:16px;}
     .chip{min-height:66px;}
     .row{min-height:50px;}
     .row .rl b{font-size:19px;}
@@ -682,7 +694,17 @@
         </button>
       </div>
       <div class="voice-line">
-        <span class="vl">当前人声：<b id="voiceName">自动挑选</b></span>
+        <label class="vl" for="meVoice"><span class="mv-lab"><span class="mv-lead">我的</span>报牌声</span>
+          <select id="meVoice" class="mv-select" title="自动：从本局没上场的 3 位角色里借一位的语音包，优先男声 大刘 → 张叔 → 王大爷">
+            <option value="auto">自动</option>
+            <option value="daliu">大刘</option>
+            <option value="zhangshu">张叔</option>
+            <option value="wang_daye">王大爷</option>
+            <option value="li_ayi">李阿姨</option>
+            <option value="zhao_nainai">赵奶奶</option>
+            <option value="er_niu">二妞</option>
+          </select>
+        </label>
         <button class="test-btn" id="testVoice" type="button">试听</button>
       </div>
     </section>
@@ -753,10 +775,15 @@
     music: 'mj_music',
     sfx: 'mj_sfx',
     voice: 'mj_voice',
+    meVoice: 'mj_me_voice',
     stats: 'mj_stats'
   };
 
   var SPEED_TEXT = { slow: '慢速', normal: '标准', fast: '较快' };
+  var ME_VOICE_TEXT = {
+    auto: '自动（男声优先）', daliu: '大刘', zhangshu: '张叔', wang_daye: '王大爷',
+    li_ayi: '李阿姨', zhao_nainai: '赵奶奶', er_niu: '二妞'
+  };
 
   var S = {
     speed: 'normal',
@@ -764,7 +791,8 @@
     ting: true,
     music: true,
     sfx: true,
-    voice: true
+    voice: true,
+    meVoice: 'auto'
   };
 
   function get(k, def) {
@@ -783,6 +811,8 @@
     S.music = get(K.music, '1') !== '0';
     S.sfx = get(K.sfx, '1') !== '0';
     S.voice = get(K.voice, '1') !== '0';
+    var mv = get(K.meVoice, 'auto');
+    S.meVoice = ME_VOICE_TEXT[mv] ? mv : 'auto';
   }
 
   function readStats() {
@@ -833,6 +863,11 @@
     });
   }
 
+  function paintMeVoice() {
+    var sel = document.getElementById('meVoice');
+    if (sel) sel.value = S.meVoice;
+  }
+
   function paintStats() {
     var st = readStats();
     document.getElementById('stGames').textContent = st.games;
@@ -870,15 +905,6 @@
     }
     if (best) picked = best;
     return best;
-  }
-
-  function paintVoiceName() {
-    var el = document.getElementById('voiceName');
-    if (!('speechSynthesis' in window)) { el.textContent = '本机不支持'; return; }
-    var v = pickVoice();
-    el.textContent = v
-      ? v.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*Chinese.*$/i, '')
-      : '系统默认';
   }
 
   function speakTest() {
@@ -934,6 +960,13 @@
     speakTest();
   });
 
+  document.getElementById('meVoice').addEventListener('change', function () {
+    var v = this.value;
+    S.meVoice = ME_VOICE_TEXT[v] ? v : 'auto';
+    localStorage.setItem(K.meVoice, S.meVoice);
+    toast('我的报牌声：' + (ME_VOICE_TEXT[S.meVoice] || ME_VOICE_TEXT.auto));
+  });
+
   /* 重置战绩：二次确认 */
   var confirmDlg = document.getElementById('confirm');
   document.getElementById('resetBtn').addEventListener('click', function () {
@@ -979,13 +1012,12 @@
   });
 
   function paintAll() {
-    paintSpeed(); paintBase(); paintToggles(); paintStats(); paintVoiceName();
+    paintSpeed(); paintBase(); paintToggles(); paintMeVoice(); paintStats();
   }
 
   if ('speechSynthesis' in window) {
     window.speechSynthesis.addEventListener('voiceschanged', function () {
       picked = null;
-      paintVoiceName();
     });
   }
 
