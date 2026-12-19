@@ -1,11 +1,13 @@
-/* 欢乐麻将 · Service Worker（huanle-mahjong-v6）
+/* 欢乐麻将 · Service Worker（huanle-mahjong-v7）
    策略：
    1) 安装期只预缓存：核心页面 + 图标 + 6 张角色头像 + 12 个常用 audio/fx 音效/背景乐
       （不含未使用的重复文件 audio/fx/bgm.mp3）；
+      可选头像 avatars/me.png 不写进安装清单（文件不存在时不会导致 addAll 失败），
+      存在时首次请求走运行时缓存；
    2) 204 个角色报牌 audio/voice/<角色>/<牌码>.mp3 不进安装清单，首次播放时按需运行时缓存，
       避免手机网页第一次打开就下载 204 个音频拖慢启动；
    3) 其余同源 GET：联网优先，成功回写缓存；断网回退缓存。 */
-var CACHE = 'huanle-mahjong-v6';
+var CACHE = 'huanle-mahjong-v7';
 var SHELL = [
   './',
   './index.html',

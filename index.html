@@ -308,6 +308,147 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
     color:#EAE3D0;
   }
 
+  /* ================= 玩法选择（3 张卡片） ================= */
+  .mode-pick{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(6px,1.2vw,10px);width:100%;
+  }
+  .mp{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-height:clamp(44px,10vh,58px);padding:4px 3px 5px;border-radius:14px;
+    color:#F4E6C4;
+    background:linear-gradient(180deg,rgba(255,244,214,.16),rgba(0,0,0,.30));
+    border:1.5px solid rgba(201,162,76,.55);
+    box-shadow:0 3px 0 rgba(0,0,0,.42),inset 0 1px 0 rgba(255,248,220,.14);
+    transition:transform .14s ease,box-shadow .14s ease,background .14s ease,border-color .14s ease;
+  }
+  .mp:active{transform:translateY(2px);}
+  .mp b{font-size:clamp(15px,2.5vh,19px);font-weight:900;letter-spacing:.03em;line-height:1.15;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.55);}
+  .mp em{font-style:normal;font-size:clamp(11px,1.8vh,13px);font-weight:700;color:rgba(255,236,190,.74);line-height:1.15;white-space:nowrap;}
+  .mp.on{
+    color:#FFFDF2;
+    background:linear-gradient(180deg,#7DE9A8 0%,#3FBB78 24%,#259158 54%,#16713F 100%);
+    border-color:#FFD777;
+    box-shadow:0 0 0 2px rgba(255,215,119,.55),0 3px 0 #06331F,0 8px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5);
+  }
+  .mp.on em{color:#FFF0C2;}
+  .mp.on::after{
+    content:"✓";position:absolute;right:5px;top:3px;
+    font-size:13px;font-weight:900;line-height:1;color:#FFE08A;text-shadow:0 1px 2px rgba(0,0,0,.65);
+  }
+  .btn-primary .btn-text{gap:0;}
+  .btn-mode{
+    display:block;font-size:clamp(12px,2.1vh,16px);font-weight:800;letter-spacing:.08em;
+    color:#FFE9A8;opacity:.96;line-height:1.2;margin-top:1px;text-shadow:0 1px 2px rgba(0,20,12,.6);
+  }
+  /* 战绩记录：金红醒目；退出：沉稳暗红 */
+  .btn-secondary.btn-record{
+    color:#4A1408;
+    background:linear-gradient(180deg,#FFE9A8 0%,#FFC94D 44%,#E39A24 80%,#C77E12 100%);
+    box-shadow:0 0 0 1.5px rgba(122,60,10,.9),0 5px 0 #7A4A0C,0 6px 10px rgba(0,0,0,.4),0 14px 24px rgba(0,0,0,.34),inset 0 2px 0 rgba(255,250,230,.78);
+  }
+  .btn-secondary.btn-record .btn-ico{background:rgba(255,255,255,.46);color:#7A2A08;}
+  .btn-secondary.btn-exit{
+    color:#FFE9DC;
+    background:linear-gradient(180deg,#8A3A32 0%,#6B221C 50%,#4E1612 100%);
+    box-shadow:0 0 0 1.5px rgba(201,162,76,.55),0 5px 0 #2E0B09,0 6px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,220,200,.24);
+    text-shadow:0 1px 2px rgba(0,0,0,.55);
+  }
+  .btn-secondary.btn-exit .btn-ico{background:rgba(0,0,0,.28);color:#FFD9CC;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
+
+  /* ================= 弹窗：战绩记录 / 退出确认 ================= */
+  .modal{
+    position:fixed;inset:0;z-index:120;
+    display:flex;align-items:center;justify-content:center;
+    padding:10px;background:rgba(2,10,6,.84);
+  }
+  .hist-card{
+    width:100%;max-width:860px;max-height:94dvh;display:flex;flex-direction:column;gap:8px;
+    padding:12px 14px;border-radius:20px;color:#FFE9B0;
+    background:linear-gradient(180deg,#1E5C40 0%,#123B29 46%,#0A2619 100%);
+    border:2px solid #C9A24C;
+    box-shadow:0 0 0 3px #4A160C,0 0 0 5px rgba(201,162,76,.55),0 24px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,200,.22);
+    animation:modalIn .24s cubic-bezier(.2,.9,.3,1.1);
+  }
+  @keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97);}to{opacity:1;transform:none;}}
+  .hist-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .hist-head h2{font-size:clamp(22px,4.6vh,28px);font-weight:900;letter-spacing:.1em;color:#FFE7A6;text-shadow:0 2px 0 rgba(0,0,0,.45);white-space:nowrap;}
+  .hist-head h2 small{font-size:.52em;font-weight:800;color:rgba(255,236,190,.75);letter-spacing:.03em;margin-left:8px;}
+  .hist-close{
+    flex:0 0 auto;min-height:44px;min-width:84px;padding:0 14px;border-radius:12px;
+    font-size:19px;font-weight:900;color:#0C2C1C;
+    background:linear-gradient(180deg,#FFF3CE,#E8CE92);
+    border:1.5px solid rgba(201,162,76,.9);box-shadow:0 3px 0 #8A6A2E;
+  }
+  .hist-close:active{transform:translateY(2px);}
+  .hist-stats{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;}
+  .hs{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:5px 2px 6px;border-radius:11px;
+    background:rgba(3,22,14,.55);border:1px solid rgba(201,162,76,.42);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.4);
+  }
+  .hs b{font-size:clamp(18px,3.8vh,24px);font-weight:900;color:#FFE08A;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .hs b.win{color:#FFB199;} .hs b.lose{color:#9FD3F2;} .hs b.pos{color:#8FE7B4;} .hs b.neg{color:#FFA98F;}
+  .hs span{font-size:clamp(11px,1.9vh,13.5px);font-weight:800;color:rgba(255,236,190,.78);white-space:nowrap;}
+  .hist-list{
+    flex:1 1 auto;min-height:56px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;gap:5px;padding:2px 4px 2px 1px;
+  }
+  .hist-empty{padding:22px 10px;text-align:center;font-size:18px;font-weight:800;color:rgba(255,236,190,.72);line-height:1.65;}
+  .hrow{
+    flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;
+    align-items:center;gap:4px 10px;padding:6px 10px;border-radius:11px;
+    background:rgba(255,246,222,.93);border:1.5px solid rgba(180,138,46,.5);color:#33240F;
+  }
+  .hrow.lose{background:rgba(232,241,247,.95);border-color:rgba(110,140,165,.55);}
+  .hrow.draw{background:rgba(236,240,233,.95);border-color:rgba(130,150,135,.5);}
+  .hr-res{
+    display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:30px;padding:0 8px;
+    border-radius:9px;font-size:17px;font-weight:900;letter-spacing:.04em;color:#FFFDF2;
+    background:linear-gradient(180deg,#FF8A62,#D3271B 52%,#A5120B);box-shadow:0 2px 0 #6B0A06;white-space:nowrap;
+  }
+  .hrow.lose .hr-res{background:linear-gradient(180deg,#7FA9C6,#3D6785 55%,#274A63);box-shadow:0 2px 0 #163247;}
+  .hrow.draw .hr-res{background:linear-gradient(180deg,#9DB5A5,#5C7A67 55%,#3F5A49);box-shadow:0 2px 0 #2A4033;}
+  .hr-main{min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .hr-main b{font-size:clamp(15px,2.6vh,18px);font-weight:900;color:#3A2410;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hr-main em{font-style:normal;font-size:clamp(12px,2vh,14px);font-weight:700;color:#7A6136;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hr-delta{font-size:clamp(19px,3.6vh,24px);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;}
+  .hr-delta.pos{color:#B3221B;} .hr-delta.neg{color:#0E6B3C;} .hr-delta.zero{color:#6B5A3A;}
+  .hr-total{font-size:clamp(12px,2vh,14px);font-weight:800;color:#6B5330;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;}
+  .hist-foot{flex:0 0 auto;display:flex;justify-content:center;gap:10px;}
+  .hist-clear{
+    min-height:46px;padding:0 24px;border-radius:12px;font-size:18px;font-weight:900;color:#FFE4DA;
+    background:linear-gradient(180deg,#8A3A32,#5A1A15);border:1.5px solid rgba(255,150,130,.55);
+    box-shadow:0 3px 0 #2E0B09;
+  }
+  .hist-clear:active{transform:translateY(2px);}
+
+  .dlg{
+    width:100%;max-width:400px;padding:18px 18px 16px;border-radius:20px;text-align:center;
+    background:linear-gradient(180deg,#1E5C40,#0B2A1C 84%);
+    border:2px solid rgba(201,162,76,.85);
+    box-shadow:0 0 0 3px #4A160C,0 20px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,200,.2);
+    animation:modalIn .22s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .dlg h3{font-size:clamp(23px,4.8vh,28px);font-weight:900;color:#FFE9B0;letter-spacing:.04em;line-height:1.3;}
+  .dlg p{margin:8px 0 14px;font-size:clamp(15px,2.8vh,18px);line-height:1.55;font-weight:700;color:#DCEEDF;}
+  .dlg p b{color:#FFCF8A;}
+  .dlg-big{
+    display:block;width:100%;min-height:clamp(54px,11vh,64px);border-radius:15px;
+    font-size:clamp(21px,3.8vh,25px);font-weight:900;color:#062B19;
+    background:linear-gradient(180deg,#8FECB6,#2E9A63 55%,#16713F);
+    box-shadow:0 4px 0 #06331F,inset 0 2px 0 rgba(255,255,255,.45);
+  }
+  .dlg-big:active{transform:translateY(2px);}
+  .dlg-small{
+    display:block;width:100%;min-height:48px;margin-top:9px;border-radius:13px;
+    font-size:19px;font-weight:800;color:#FFE7DE;
+    background:linear-gradient(180deg,rgba(255,120,90,.28),rgba(120,20,12,.55));
+    border:1.5px solid rgba(255,140,110,.55);box-shadow:0 3px 0 rgba(0,0,0,.4);
+  }
+  .dlg-small:active{transform:translateY(2px);}
+
   /* ================= 开机启动画面 ================= */
   .splash{
     position:fixed;inset:0;z-index:99;
@@ -420,6 +561,42 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
     .actions{gap:12px;}
   }
 
+  @media (max-height:370px){
+    .mp{min-height:40px;padding:2px 3px 3px;border-radius:12px;}
+    .mp em{display:none;}
+    .mp b{font-size:15px;letter-spacing:.01em;}
+    .btn-mode{font-size:11.5px;}
+    .hist-head h2{font-size:20px;}
+    .hist-close{min-height:38px;font-size:16px;min-width:70px;}
+    .hist-card{padding:8px 10px;gap:5px;}
+    .hrow{padding:4px 8px;}
+    .hr-res{height:26px;font-size:15px;min-width:42px;}
+    .dlg{padding:12px 14px 12px;}
+    .dlg p{margin:5px 0 9px;}
+    .hist-clear{min-height:40px;font-size:16px;}
+  }
+  @media (max-width:660px){
+    .btn-secondary{padding:0 6px;}
+    .btn-secondary .btn-ico{display:none;}
+    .sub-actions{gap:10px;}
+    .mp b{font-size:14px;letter-spacing:0;}
+    .mp em{font-size:10.5px;}
+    .btn-primary{padding:0 12px;gap:9px;}
+  }
+  @media (max-width:520px){
+    .menu{grid-template-columns:minmax(0,1fr);align-content:center;gap:10px;padding-left:20px;padding-right:20px;}
+    .brand{flex-direction:row;gap:10px;flex-wrap:wrap;}
+    .brand::before{display:none;}
+    .logo-tile{width:56px;}
+    .plaque{padding:6px 14px 5px;}
+    .brand-title{font-size:26px;}
+    .tagline{width:100%;text-align:center;}
+    .deco-tiles{display:none;}
+    .actions{gap:10px;}
+    .hist-stats{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .hrow{grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;}
+    .hr-total{grid-column:2/4;text-align:right;}
+  }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none !important;transition:none !important;}
   }
@@ -491,8 +668,15 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
       </div>
     </section>
 
-    <!-- 右：三个入口 -->
+    <!-- 右：玩法选择 + 开始打牌 + 四个入口 -->
     <nav class="actions" aria-label="主菜单">
+      <!-- 玩法选择：3 种（存 mj_mode，设置页同步） -->
+      <div class="mode-pick" id="modePick" role="group" aria-label="选择玩法">
+        <button class="mp" type="button" data-mode="tuidaohu" aria-pressed="false"><b>推倒胡</b><em>4 组 + 1 对</em></button>
+        <button class="mp" type="button" data-mode="bazhang" aria-pressed="false"><b>北方八张</b><em>7 张速战</em></button>
+        <button class="mp" type="button" data-mode="laizi" aria-pressed="false"><b>红中癞子</b><em>红中百搭</em></button>
+      </div>
+
       <div class="primary-wrap">
         <button class="btn btn-primary" id="startBtn" type="button">
           <span class="btn-ico">
@@ -502,11 +686,21 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
               <text x="12.8" y="23" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" font-family="'Microsoft YaHei',sans-serif">中</text>
             </svg>
           </span>
-          <span class="btn-text"><span>开始打牌</span></span>
+          <span class="btn-text"><span>开始打牌</span><small class="btn-mode" id="startModeTxt">大众推倒胡</small></span>
         </button>
       </div>
 
       <div class="sub-actions">
+        <button class="btn btn-secondary btn-record" id="historyBtn" type="button">
+          <span class="btn-ico">
+            <svg viewBox="0 0 30 30" fill="none" aria-hidden="true">
+              <path d="M8 4h14v7a7 7 0 0 1-14 0V4Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M8 6H4.5v2.4A4.3 4.3 0 0 0 8.6 12.7M22 6h3.5v2.4a4.3 4.3 0 0 1-4.1 4.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M15 18v3.6M10.4 26h9.2M11.6 21.6h6.8l1.1 4.4H10.5l1.1-4.4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="btn-text"><span>战绩记录</span></span>
+        </button>
         <button class="btn btn-secondary" id="settingsBtn" type="button">
           <span class="btn-ico">
             <svg viewBox="0 0 30 30" fill="none" aria-hidden="true">
@@ -526,6 +720,15 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
             </svg>
           </span>
           <span class="btn-text"><span>玩法说明</span></span>
+        </button>
+        <button class="btn btn-secondary btn-exit" id="exitBtn" type="button">
+          <span class="btn-ico">
+            <svg viewBox="0 0 30 30" fill="none" aria-hidden="true">
+              <path d="M12.5 5H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h5.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M12 15h12.5M20.5 10.5 25 15l-4.5 4.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="btn-text"><span>退出</span></span>
         </button>
       </div>
     </nav>
@@ -577,6 +780,48 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
     <div class="splash-sub">开局啦！</div>
     <div class="splash-bar" aria-hidden="true"><i></i></div>
     <div class="splash-skip">点一下屏幕，马上开始</div>
+  </div>
+</div>
+
+<!-- ================= 战绩记录弹窗 ================= -->
+<div class="modal" id="histModal" hidden>
+  <div class="hist-card" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+    <div class="hist-head">
+      <h2 id="histTitle">战绩记录<small id="histSub">最近 0 局</small></h2>
+      <button class="hist-close" id="histClose" type="button">关闭</button>
+    </div>
+    <div class="hist-stats" id="histStats"></div>
+    <div class="hist-list" id="histList"></div>
+    <div class="hist-foot">
+      <button class="hist-clear" id="histClear" type="button">清空记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 清空记录二次确认（取消按钮更大） -->
+<div class="modal" id="clearModal" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+    <h3 id="clearTitle">要清空全部战绩记录吗？</h3>
+    <p>清空后所有历史对局都会删掉，<b>找不回来</b>。</p>
+    <button class="dlg-big" id="clearCancel" type="button">先不清空</button>
+    <button class="dlg-small" id="clearOk" type="button">确定清空</button>
+  </div>
+</div>
+
+<!-- 退出确认（安卓壳调用 App.exitApp；浏览器给出温和提示） -->
+<div class="modal" id="exitModal" hidden>
+  <div class="dlg" role="dialog" aria-modal="true">
+    <div id="exitAsk">
+      <h3>要退出游戏吗？</h3>
+      <p>战绩和设置都保存在这台手机上，下次打开还在。</p>
+      <button class="dlg-big" id="exitCancel" type="button">继续玩</button>
+      <button class="dlg-small" id="exitOk" type="button">退出游戏</button>
+    </div>
+    <div id="exitTip" hidden>
+      <h3>请直接关闭本页面</h3>
+      <p>在手机浏览器里，从底部上滑关掉本页即可；或者点下面按钮回到游戏。</p>
+      <button class="dlg-big" id="exitTipOk" type="button">知道了</button>
+    </div>
   </div>
 </div>
 
@@ -700,6 +945,172 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
       if (!warm && (!spoken || !chimePlayed)) tryPlay();
       document.removeEventListener(ev, once);
     }, { passive: true });
+  });
+})();
+
+/* ---------- 玩法选择（存 mj_mode，牌桌与设置页共用） ---------- */
+(function(){
+  var MODES = {
+    tuidaohu: { name: '大众推倒胡',       desc: '4 组 + 1 对 · 经典 13 张' },
+    bazhang:  { name: '北方八张（速战版）', desc: '每人 7 张 · 2 组 + 1 对' },
+    laizi:    { name: '红中癞子（百搭版）', desc: '红中万能 · 13 张' }
+  };
+  var pick = document.getElementById('modePick');
+  var txt = document.getElementById('startModeTxt');
+  var startBtn = document.getElementById('startBtn');
+  if (!pick) return;
+  var cur = 'tuidaohu';
+  try { var saved = localStorage.getItem('mj_mode'); if (MODES[saved]) cur = saved; } catch (e) {}
+  function paint(){
+    [].forEach.call(pick.querySelectorAll('.mp'), function(b){
+      var on = b.getAttribute('data-mode') === cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (txt) txt.textContent = MODES[cur].name;
+    if (startBtn) startBtn.setAttribute('aria-label', '开始打牌（' + MODES[cur].name + '）');
+  }
+  pick.addEventListener('click', function(e){
+    var b = e.target.closest('.mp');
+    if (!b) return;
+    var m = b.getAttribute('data-mode');
+    if (!MODES[m]) return;
+    cur = m;
+    try { localStorage.setItem('mj_mode', cur); } catch (err) {}
+    paint();
+  });
+  paint();
+})();
+
+/* ---------- 战绩记录（读 localStorage.mj_history，最多 100 条） ---------- */
+(function(){
+  var KEY = 'mj_history';
+  var modal = document.getElementById('histModal');
+  var clearModal = document.getElementById('clearModal');
+  var listEl = document.getElementById('histList');
+  var statsEl = document.getElementById('histStats');
+  var clearBtn = document.getElementById('histClear');
+  if (!modal || !listEl) return;
+  var MODE_NAME = { tuidaohu: '大众推倒胡', bazhang: '北方八张（速战版）', laizi: '红中癞子（百搭版）' };
+
+  function read(){
+    try {
+      var a = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return Object.prototype.toString.call(a) === '[object Array]' ? a : [];
+    } catch (e) { return []; }
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function fmtTime(t){
+    var d = new Date(t || 0), now = new Date();
+    if (isNaN(d.getTime())) return '';
+    var s = (d.getMonth() + 1) + '-' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (d.getFullYear() !== now.getFullYear()) s = d.getFullYear() + '-' + s;
+    return s;
+  }
+  function esc(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function howText(r){
+    var s;
+    if (r.result === 'draw') s = '牌墙摸完，无人胡牌';
+    else if (r.how === 'zimo') s = (r.winner === '我' ? '我 自摸' : (r.winner || '对手') + ' 自摸');
+    else s = (r.result === 'win') ? '我 接炮胡牌' : ((r.winner || '对手') + ' 胡牌');
+    if (r.fan) s += ' · ' + r.fan;
+    return s;
+  }
+  function paint(){
+    var list = read();
+    var g = list.length, w = 0, l = 0, dr = 0, sum = 0;
+    list.forEach(function(r){
+      if (r.result === 'win') w++;
+      else if (r.result === 'lose') l++;
+      else dr++;
+      sum += (parseInt(r.delta, 10) || 0);
+    });
+    var rate = g ? Math.round(w / g * 100) + '%' : '0%';
+    statsEl.innerHTML =
+      '<div class="hs"><b>' + g + '</b><span>总局数</span></div>' +
+      '<div class="hs"><b class="win">' + w + '</b><span>赢</span></div>' +
+      '<div class="hs"><b class="lose">' + l + '</b><span>输</span></div>' +
+      '<div class="hs"><b>' + dr + '</b><span>流局</span></div>' +
+      '<div class="hs"><b>' + rate + '</b><span>胜率</span></div>' +
+      '<div class="hs"><b class="' + (sum > 0 ? 'pos' : (sum < 0 ? 'neg' : '')) + '">' + (sum > 0 ? '+' : '') + sum + '</b><span>累计总分</span></div>';
+    var sub = document.getElementById('histSub');
+    if (sub) sub.textContent = '最近 ' + g + ' 局 · 最多保留 100 局';
+    if (!list.length) {
+      listEl.innerHTML = '<div class="hist-empty">还没有打牌记录<br>回主界面点「开始打牌」就打上了</div>';
+      clearBtn.disabled = true;
+      clearBtn.style.opacity = '.45';
+      return;
+    }
+    clearBtn.disabled = false;
+    clearBtn.style.opacity = '';
+    listEl.innerHTML = list.map(function(r){
+      var res = r.result === 'win' ? '赢' : (r.result === 'lose' ? '输' : '流局');
+      var d = parseInt(r.delta, 10) || 0;
+      var tot = parseInt(r.total, 10) || 0;
+      var modeName = r.modeName || MODE_NAME[r.mode] || '大众推倒胡';
+      return '<div class="hrow ' + esc(r.result) + '">' +
+        '<span class="hr-res">' + res + '</span>' +
+        '<span class="hr-main"><b>' + esc(modeName) + ' · 第 ' + (parseInt(r.round, 10) || 1) + ' 局</b>' +
+          '<em>' + esc(howText(r)) + ' · ' + fmtTime(r.t) + '</em></span>' +
+        '<b class="hr-delta ' + (d > 0 ? 'pos' : (d < 0 ? 'neg' : 'zero')) + '">' + (d > 0 ? '+' : '') + d + '</b>' +
+        '<span class="hr-total">累计 ' + (tot > 0 ? '+' : '') + tot + '</span>' +
+      '</div>';
+    }).join('');
+  }
+  function open(){ paint(); modal.hidden = false; }
+  function close(){ modal.hidden = true; }
+
+  document.getElementById('historyBtn').addEventListener('click', open);
+  document.getElementById('histClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+
+  clearBtn.addEventListener('click', function(){
+    if (!read().length) return;
+    clearModal.hidden = false;
+  });
+  document.getElementById('clearCancel').addEventListener('click', function(){ clearModal.hidden = true; });
+  document.getElementById('clearOk').addEventListener('click', function(){
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    clearModal.hidden = true;
+    paint();
+  });
+  clearModal.addEventListener('click', function(e){ if (e.target === clearModal) clearModal.hidden = true; });
+
+  /* 从牌桌返回主界面时刷新（含浏览器返回缓存页） */
+  window.addEventListener('pageshow', function(){ if (!modal.hidden) paint(); });
+})();
+
+/* ---------- 退出：安卓壳调用 App.exitApp()，普通浏览器温和提示 ---------- */
+(function(){
+  var modal = document.getElementById('exitModal');
+  var ask = document.getElementById('exitAsk');
+  var tip = document.getElementById('exitTip');
+  if (!modal) return;
+  function open(){
+    ask.hidden = false; tip.hidden = true; modal.hidden = false;
+    var cap = window.Capacitor;
+    var App = cap && cap.Plugins && cap.Plugins.App;
+    /* 离开前预判一下可用的退出能力，方便自动化核对 */
+    modal.setAttribute('data-native', (App && typeof App.exitApp === 'function') ? '1' : '0');
+  }
+  function close(){ modal.hidden = true; }
+  document.getElementById('exitBtn').addEventListener('click', open);
+  document.getElementById('exitCancel').addEventListener('click', close);
+  document.getElementById('exitTipOk').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.getElementById('exitOk').addEventListener('click', function(){
+    var cap = window.Capacitor;
+    var App = cap && cap.Plugins && cap.Plugins.App;
+    if (App && typeof App.exitApp === 'function') {
+      try { App.exitApp(); return; } catch (e) {}
+    }
+    /* 普通浏览器：给出温和提示「请直接关闭本页面」 */
+    ask.hidden = true;
+    tip.hidden = false;
   });
 })();
 

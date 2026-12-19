@@ -282,6 +282,12 @@
   }
   .reset:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(150,60,45,.3);}
 
+  /* ============ 玩法选择 ============ */
+  .card-mode{border-color:#C9A24C;background:linear-gradient(180deg,#FFFAEA,#F5E7C4);}
+  .card-mode .sub{margin:0 0 9px;}
+  .card-mode .opt-main b{font-size:21px;}
+  .card-mode .opt-main em{font-size:15px;}
+
   .note{
     margin-top:10px;
     font-size:16px;
@@ -501,7 +507,7 @@
       display:grid;height:100%;padding:0;
       grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1fr);
       grid-template-rows:auto auto auto;
-      align-content:start;gap:7px 9px;
+      align-content:start;gap:6px 9px;
       overflow-y:auto;overflow-x:hidden;
     }
     /* 顶栏：返回 + 标题，右侧放两枚大按钮 */
@@ -521,11 +527,24 @@
     .card h2 i{width:23px;height:23px;font-size:14px;}
     .sub{margin:2px 0 5px;font-size:14px;line-height:1.3;}
 
-    /* 三列：左列 速度+底分，中列 声音辅助，右列 战绩 */
-    .card:nth-of-type(1){grid-column:1;grid-row:2;}
-    .card:nth-of-type(2){grid-column:1;grid-row:3;}
-    .card:nth-of-type(3){grid-column:2;grid-row:2/4;}
-    .card:nth-of-type(4){grid-column:3;grid-row:2/4;}
+    /* 三列：上方玩法横条，左列 速度+底分，中列 声音辅助，右列 战绩 */
+    .card:nth-of-type(1){grid-column:1;grid-row:3;}
+    .card:nth-of-type(2){grid-column:1;grid-row:4;}
+    .card:nth-of-type(3){grid-column:2;grid-row:3/5;}
+    .card:nth-of-type(4){grid-column:3;grid-row:3/5;}
+    .card:nth-of-type(5){grid-column:1/-1;grid-row:2;}
+
+    /* 5 玩法选择（横屏一条三格，省高度） */
+    .card-mode{padding:5px 8px 6px;}
+    .card-mode h2{display:none;}
+    .card-mode .sub{display:none;}
+    .card-mode .opts{flex-direction:row;gap:7px;}
+    .card-mode .opt{position:relative;flex:1 1 0;flex-direction:column;align-items:flex-start;justify-content:center;
+      gap:0;min-height:48px;padding:4px 26px 4px 8px;border-radius:11px;}
+    .card-mode .opt-main b{font-size:17.5px;line-height:1.15;}
+    .card-mode .opt-main em{font-size:12.5px;line-height:1.25;}
+    .card-mode .check{position:absolute;right:4px;top:50%;margin-top:-10px;width:20px;height:20px;border-width:1.5px;}
+    .card-mode .check i{font-size:13px;}
 
     /* 1 出牌速度：三格横排 */
     .opts{flex-direction:row;gap:7px;}
@@ -597,13 +616,23 @@
 
   /* 窄横屏（小屏手机 568~699px 宽）：两列排布，可上下滑动 */
   @media (orientation:landscape) and (max-height:560px) and (max-width:699px){
-    .page{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto;}
+    .page{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto auto auto;}
     .hero{grid-column:1/-1;grid-row:1;}
     .foot{grid-column:1/-1;grid-row:5;margin:2px 0 4px;}
-    .card:nth-of-type(1){grid-column:1;grid-row:2;}
-    .card:nth-of-type(2){grid-column:1;grid-row:3;}
-    .card:nth-of-type(3){grid-column:2;grid-row:2;}
-    .card:nth-of-type(4){grid-column:2;grid-row:3;}
+    .card:nth-of-type(1){grid-column:1;grid-row:3;}
+    .card:nth-of-type(2){grid-column:1;grid-row:4;}
+    .card:nth-of-type(3){grid-column:2;grid-row:3;}
+    .card:nth-of-type(4){grid-column:2;grid-row:4;}
+    .card:nth-of-type(5){grid-column:1/-1;grid-row:2;}
+    .card-mode h2{display:flex;font-size:19px;margin-bottom:0;}
+    .card-mode{padding:8px 10px 9px;}
+    .card-mode .opts{flex-direction:row;gap:6px;}
+    .card-mode .opt{flex:1 1 0;flex-direction:column;align-items:flex-start;justify-content:center;
+      gap:0;min-height:48px;padding:4px 24px 4px 8px;}
+    .card-mode .opt-main b{font-size:16.5px;}
+    .card-mode .opt-main em{font-size:12.5px;}
+    .card-mode .check{position:absolute;right:4px;top:50%;margin-top:-10px;width:20px;height:20px;}
+    .card-mode .check i{font-size:13px;}
     .card{padding:9px 11px 10px;}
     .card h2{font-size:20px;}
     .sub{font-size:15px;}
@@ -621,6 +650,38 @@
     .stat b{font-size:23px;}
     .stat span{font-size:14px;}
     .note{display:block;font-size:14px;}
+  }
+
+  /* 矮横屏（360 高度的小屏手机）：再收紧一档，保证一屏看全 */
+  @media (orientation:landscape) and (max-height:380px){
+    .page{gap:5px 8px;}
+    .back{min-height:34px;font-size:15px;}
+    .title{font-size:22px;}
+    .foot .btn-primary,.foot .btn-ghost{min-height:34px;font-size:17px;}
+    .card{padding:5px 9px 6px;}
+    .card h2{font-size:18px;}
+    .card h2 i{width:21px;height:21px;font-size:13px;}
+    .sub{margin:1px 0 4px;font-size:13px;line-height:1.28;}
+    .opt{min-height:52px;padding:4px 7px;gap:0;}
+    .opt-main b{font-size:18px;}
+    .opt-main em{font-size:12px;}
+    .card-mode .opt{min-height:42px;}
+    .card-mode .opt-main b{font-size:16px;}
+    .card-mode .opt-main em{font-size:11.5px;}
+    .chip{min-height:36px;}
+    .chip b{font-size:18px;}
+    .chip span{font-size:12.5px;}
+    .row{min-height:40px;}
+    .row .rl b{font-size:17px;}
+    .row .rl em{font-size:12.5px;}
+    .voice-line{margin-top:3px;padding-top:3px;}
+    .mv-select{min-height:34px;font-size:13.5px;}
+    .test-btn{min-height:34px;font-size:14px;}
+    .stat{padding:4px 2px;}
+    .stat b{font-size:19px;}
+    .stat span{font-size:12.5px;}
+    .share-btn{min-height:38px;margin-top:5px;font-size:17px;}
+    .reset{min-height:34px;margin-top:5px;font-size:16px;}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -724,6 +785,26 @@
       <button class="reset" id="resetBtn" type="button">重置战绩</button>
     </section>
 
+    <!-- 5 玩法选择 -->
+    <section class="card card-mode" aria-labelledby="modeTitle">
+      <h2 id="modeTitle"><i>5</i>玩法选择</h2>
+      <p class="sub">三种玩法随时换，点一下自动保存，牌桌顶部也会显示当前玩法。</p>
+      <div class="opts" id="modeOpts">
+        <button class="opt" type="button" data-v="tuidaohu">
+          <span class="opt-main"><b>大众推倒胡</b><em>每人 13 张 · 4 组 + 1 对 · 经典</em></span>
+          <span class="check"><i>✓</i></span>
+        </button>
+        <button class="opt" type="button" data-v="bazhang">
+          <span class="opt-main"><b>北方八张（速战版）</b><em>每人 7 张 · 2 组 + 1 对 · 节奏快</em></span>
+          <span class="check"><i>✓</i></span>
+        </button>
+        <button class="opt" type="button" data-v="laizi">
+          <span class="opt-main"><b>红中癞子（百搭版）</b><em>4 张红中当万能牌 · 其余同推倒胡</em></span>
+          <span class="check"><i>✓</i></span>
+        </button>
+      </div>
+    </section>
+
     <div class="foot">
       <a class="btn-primary" href="table.html">开始打牌</a>
       <a class="btn-ghost" href="index.html">返回主页</a>
@@ -776,10 +857,16 @@
     sfx: 'mj_sfx',
     voice: 'mj_voice',
     meVoice: 'mj_me_voice',
-    stats: 'mj_stats'
+    stats: 'mj_stats',
+    mode: 'mj_mode'
   };
 
   var SPEED_TEXT = { slow: '慢速', normal: '标准', fast: '较快' };
+  var MODE_TEXT = {
+    tuidaohu: '大众推倒胡',
+    bazhang: '北方八张（速战版）',
+    laizi: '红中癞子（百搭版）'
+  };
   var ME_VOICE_TEXT = {
     auto: '自动（男声优先）', daliu: '大刘', zhangshu: '张叔', wang_daye: '王大爷',
     li_ayi: '李阿姨', zhao_nainai: '赵奶奶', er_niu: '二妞'
@@ -792,7 +879,8 @@
     music: true,
     sfx: true,
     voice: true,
-    meVoice: 'auto'
+    meVoice: 'auto',
+    mode: 'tuidaohu'
   };
 
   function get(k, def) {
@@ -813,6 +901,8 @@
     S.voice = get(K.voice, '1') !== '0';
     var mv = get(K.meVoice, 'auto');
     S.meVoice = ME_VOICE_TEXT[mv] ? mv : 'auto';
+    var md = get(K.mode, 'tuidaohu');
+    S.mode = MODE_TEXT[md] ? md : 'tuidaohu';
   }
 
   function readStats() {
@@ -858,6 +948,14 @@
     [].forEach.call(document.querySelectorAll('#togRows .row'), function (b) {
       var k = b.getAttribute('data-k');
       var on = !!S[k];
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function paintMode() {
+    [].forEach.call(document.querySelectorAll('#modeOpts .opt'), function (b) {
+      var on = b.getAttribute('data-v') === S.mode;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -938,6 +1036,17 @@
     toast('每番 ' + S.base + ' 分');
   });
 
+  document.getElementById('modeOpts').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (!b) return;
+    var v = b.getAttribute('data-v');
+    if (!MODE_TEXT[v]) return;
+    S.mode = v;
+    localStorage.setItem(K.mode, S.mode);
+    paintMode();
+    toast('玩法：' + MODE_TEXT[S.mode]);
+  });
+
   document.getElementById('togRows').addEventListener('click', function (e) {
     var b = e.target.closest('.row');
     if (!b) return;
@@ -1012,7 +1121,7 @@
   });
 
   function paintAll() {
-    paintSpeed(); paintBase(); paintToggles(); paintMeVoice(); paintStats();
+    paintSpeed(); paintBase(); paintToggles(); paintMeVoice(); paintStats(); paintMode();
   }
 
   if ('speechSynthesis' in window) {

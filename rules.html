@@ -224,6 +224,58 @@
     box-shadow:0 2px 0 #06331F,inset 0 1px 0 rgba(255,255,255,.4);
   }
 
+  /* ============ 三种玩法 ============ */
+  .modes{display:flex;flex-direction:column;gap:8px;margin-top:2px;}
+  .mode-item{
+    padding:10px 12px;
+    border-radius:12px;
+    background:rgba(201,162,76,.15);
+    border:1px solid rgba(180,138,46,.45);
+  }
+  .mode-item b{
+    display:block;
+    font-size:21px;
+    font-weight:900;
+    color:#8C2A28;
+    line-height:1.3;
+  }
+  .mode-item b em{
+    font-style:normal;
+    display:inline-block;
+    margin-left:8px;
+    padding:1px 9px;
+    border-radius:9px;
+    font-size:14px;
+    font-weight:900;
+    letter-spacing:.04em;
+    color:#FFFDF2;
+    background:linear-gradient(180deg,#6FE29C,#2E9A63 45%,#16713F);
+    box-shadow:0 1px 0 #06331F,inset 0 1px 0 rgba(255,255,255,.4);
+    vertical-align:2px;
+  }
+  .mode-item[data-mode="bazhang"] b em{background:linear-gradient(180deg,#FFD777,#E0A02F 45%,#A96C12);color:#3A2205;box-shadow:0 1px 0 #6E4208,inset 0 1px 0 rgba(255,255,255,.5);}
+  .mode-item[data-mode="laizi"] b em{background:linear-gradient(180deg,#FF7A62,#D3271B 45%,#A5120B);box-shadow:0 1px 0 #6B0A06,inset 0 1px 0 rgba(255,255,255,.4);}
+  .mode-item span{
+    display:block;
+    margin-top:3px;
+    font-size:19px;
+    line-height:1.5;
+    font-weight:600;
+    color:#33240F;
+  }
+  .mode-item span b{display:inline;font-size:inherit;color:#A5120B;font-weight:900;}
+  .lai-chip{
+    display:inline-block;
+    padding:0 5px;
+    margin:0 1px;
+    border-radius:4px;
+    font-size:.86em;
+    font-weight:900;
+    color:#FFE7A6;
+    background:linear-gradient(180deg,#C9281C,#8C130C);
+    box-shadow:0 1px 0 #5A0A06;
+  }
+
   /* ============ 番型表 ============ */
   .fan-list{margin-top:4px;display:flex;flex-direction:column;gap:7px;}
   .fan-row{
@@ -304,7 +356,7 @@
     .back{min-width:54px;min-height:42px;font-size:16px;padding:0 10px;border-radius:11px;}
     .title{font-size:25px;text-align:left;padding-left:4px;letter-spacing:.08em;}
     .hero-sp{display:none;}
-    .lead{grid-column:1/-1;margin:0;padding:7px 12px;border-radius:12px;font-size:17px;line-height:1.5;}
+    .lead{grid-column:1/-1;margin:0;padding:7px 12px;border-radius:12px;font-size:16px;line-height:1.45;}
     .lead b{font-size:18px;}
 
     .card{padding:10px 12px 11px;border-radius:13px;box-shadow:0 3px 10px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.85);}
@@ -328,6 +380,13 @@
     .fan-row .fn{font-size:16px;}
     .fan-row .fv{font-size:15px;padding:1px 7px;}
 
+    .card:nth-of-type(1){grid-column:1/-1;}
+    .modes{flex-direction:row;gap:8px;margin-top:2px;}
+    .mode-item{flex:1 1 0;padding:7px 10px;border-radius:10px;}
+    .mode-item b{font-size:18px;}
+    .mode-item b em{font-size:11.5px;padding:0 7px;margin-left:6px;}
+    .mode-item span{font-size:15px;line-height:1.48;margin-top:2px;}
+
     .foot{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;margin:2px 0 4px;padding:0;}
     .foot .btn-primary{flex:1.3 1 0;min-height:48px;font-size:21px;border-radius:12px;
       box-shadow:0 0 0 1.5px rgba(201,162,76,.85),0 3px 0 #06331F,0 6px 12px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45);}
@@ -348,12 +407,32 @@
       <span class="hero-sp"></span>
     </header>
 
-    <p class="lead">4 个人轮流摸牌、打牌，<b>谁先把手里的牌凑成「4 组 + 1 对」，谁就胡牌。</b></p>
+    <p class="lead">三种玩法任选：<b>大众推倒胡</b> · <b>北方八张</b> · <b>红中癞子</b>，点一下就能换，牌桌顶部会显示当前玩法。</p>
 
-    <!-- 1 -->
+    <!-- 1 三种玩法 -->
     <section class="card">
-      <h2><i>1</i>一手牌长什么样</h2>
-      <p>每人 13 张牌，轮到你时再摸 1 张。凑够 <b>4 组</b> 加 <b>1 对</b>，就是胡了。</p>
+      <h2><i>1</i>三种玩法任选</h2>
+      <div class="modes">
+        <div class="mode-item" data-mode="tuidaohu">
+          <b>大众推倒胡<em>经典</em></b>
+          <span>4 人 · 每人 <b>13 张</b>，凑齐 <b>4 组 + 1 对</b>就胡；可碰 / 杠 / 胡，还能胡七对。</span>
+        </div>
+        <div class="mode-item" data-mode="bazhang">
+          <b>北方八张<em>速战版</em></b>
+          <span>4 人 · 每人 <b>7 张</b>（庄 8 张），凑齐 <b>2 组 + 1 对</b>就胡；牌少胡得快，可碰 / 杠 / 胡。</span>
+        </div>
+        <div class="mode-item" data-mode="laizi">
+          <b>红中癞子<em>百搭版</em></b>
+          <span>4 张红中（带「<b>癞</b>」字角标）是<b>万能牌</b>，可替代任意牌；红中不能打出、不点炮。</span>
+        </div>
+      </div>
+      <p class="note">换玩法：主界面「玩法」三格，或「牌局设置 → 玩法选择」，点一下自动保存。</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="card">
+      <h2><i>2</i>一手牌长什么样</h2>
+      <p>每人 13 张牌，轮到你时再摸 1 张。凑够 <b>4 组</b> 加 <b>1 对</b>，就是胡了。（北方八张：每人 7 张，凑 <b>2 组 + 1 对</b>）</p>
       <div class="demo">
         <span class="grp"><span class="dt" data-tile="wan1"></span><span class="dt" data-tile="wan2"></span><span class="dt" data-tile="wan3"></span></span>
         <span class="grp"><span class="dt" data-tile="zhong"></span><span class="dt" data-tile="zhong"></span><span class="dt" data-tile="zhong"></span></span>
@@ -368,21 +447,21 @@
       </ul>
     </section>
 
-    <!-- 2 碰 -->
+    <!-- 3 碰 -->
     <section class="card">
-      <h2><i>2</i>碰：手里有两张一样的</h2>
+      <h2><i>3</i>碰：手里有两张一样的</h2>
       <p>别人打出一张牌，你手里正好有 <b>两张一样的</b>，就可以点「碰」。</p>
       <div class="demo">
         <span class="grp"><span class="dt" data-tile="tong3"></span><span class="dt" data-tile="tong3"></span></span>
         <span class="tag">碰</span>
         <span class="grp hi"><span class="dt" data-tile="tong3"></span><span class="dt" data-tile="tong3"></span><span class="dt" data-tile="tong3"></span></span>
       </div>
-      <p class="note">碰完这 3 张要亮在桌面上，然后你再打一张出去。碰了以后就不能再摸牌，直接轮到你打。</p>
+      <p class="note">碰完这 3 张要亮在桌面上，然后你再打一张出去。碰了以后就不能再摸牌，直接轮到你打。碰 / 杠时，执行动作的角色头像旁会弹出「谁 · 动作」大字气泡，落桌的那组牌也会闪两下。</p>
     </section>
 
-    <!-- 3 杠 -->
+    <!-- 4 杠 -->
     <section class="card">
-      <h2><i>3</i>杠：手里有三张一样的</h2>
+      <h2><i>4</i>杠：手里有三张一样的</h2>
       <p><b>明杠</b>：别人打出一张，你手里正好有 3 张一样的。</p>
       <p><b>暗杠</b>：你自己摸到了第 4 张。</p>
       <div class="demo">
@@ -393,9 +472,9 @@
       <p class="note">杠完能多摸一张牌，等于多一次机会。不确定要不要杠，就点「过」，什么都没发生。</p>
     </section>
 
-    <!-- 4 胡 -->
+    <!-- 5 胡 -->
     <section class="card">
-      <h2><i>4</i>胡：凑齐就赢</h2>
+      <h2><i>5</i>胡：凑齐就赢</h2>
       <p><b>自摸</b>：自己摸到要的那张牌 —— 另外三家都输给你。</p>
       <p><b>点炮</b>：别人打出你要的那张牌 —— 只有他一家输给你。</p>
       <div class="demo">
@@ -405,14 +484,14 @@
         <span class="grp"><span class="dt" data-tile="tong1"></span><span class="dt" data-tile="tong1"></span><span class="dt" data-tile="tong1"></span></span>
         <span class="grp hi"><span class="dt" data-tile="zhong"></span><span class="dt" data-tile="zhong"></span></span>
       </div>
-      <p class="note">一局只胡一次。胡了以后弹出结算面板，点「再来一局」就能接着打。</p>
+      <p class="note">一局只胡一次。胡了以后弹出结算面板，固定两个大按钮：「继续（第 X 局）」直接开下一局（局数 +1，累计总分保留），「退出」回主界面。只有你自己胡牌才会放全屏烟花、播喜庆音乐；输了或流局会显示「再接再厉」，没有烟花，别灰心。</p>
     </section>
 
-    <!-- 5 番型 -->
+    <!-- 6 番型 -->
     <section class="card">
-      <h2><i>5</i>牌型越大，赢的越多</h2>
+      <h2><i>6</i>牌型越大，赢的越多</h2>
       <div class="fan-list">
-        <div class="fan-row"><span class="fn">平胡（普通胡牌）</span><span class="fv">1 番</span></div>
+        <div class="fan-row"><span class="fn">平胡（普通胡牌 / 接炮）</span><span class="fv">1 番</span></div>
         <div class="fan-row"><span class="fn">自摸（自己摸到）</span><span class="fv">2 番</span></div>
         <div class="fan-row"><span class="fn">碰碰胡（全是刻子）</span><span class="fv">2 番</span></div>
         <div class="fan-row"><span class="fn">一条龙（一门 1 到 9 都有）</span><span class="fv">4 番</span></div>
@@ -421,18 +500,20 @@
         <div class="fan-row"><span class="fn">明杠（每组）</span><span class="fv">1 分</span></div>
         <div class="fan-row"><span class="fn">暗杠（每组）</span><span class="fv">2 分</span></div>
       </div>
-      <p class="note">胡牌只算最大的那一种牌型，杠分另外加。默认 1 番 = 1 分，可在「牌局设置」里改成 2 分或 5 分。自摸时三家都给你，点炮时只有放炮那一家给你。</p>
+      <p class="note">胡牌只算最大的那一种牌型，杠分另外加。默认 1 番 = 1 分，可在「牌局设置」里改成 2 分或 5 分。自摸时三家都给你，点炮时只有放炮那一家给你。三种玩法都按这张表算分（北方八张没有七对；红中癞子里的红中不算花色，但能补一条龙的缺口）。</p>
     </section>
 
-    <!-- 6 小提醒 -->
+    <!-- 7 小提醒 -->
     <section class="card">
-      <h2><i>?</i>五个小提醒</h2>
+      <h2><i>?</i>七个小提醒</h2>
       <ul class="defs">
         <li>点一下牌会<b>抬起来</b>，再点一下才真的打出去，不怕手抖。</li>
         <li>中间那个圆圈亮着金边，就是<b>现在轮到谁</b>出牌。</li>
         <li>刚打出的那张牌会<b>放大 + 金圈</b>，一眼就能看见。</li>
         <li>听牌时手牌上方会写「已听牌，可胡：XX」，不用自己算。</li>
         <li>拿不定主意别着急：等 8 秒会有牌<b>轻轻跳动</b>提示打哪张；20 秒不动会<b>自动帮你打</b>，点「取消托管」就恢复自己出牌。</li>
+        <li>红中癞子玩法里，带 <span class="lai-chip">癞</span> 角标的红中是万能牌，<b>不能打出</b>，别人也碰不走、胡不到。</li>
+        <li>每局结果都会自动记到主页的<b>「战绩记录」</b>；「我 · 东」头像默认是内置头像，放了 <b>avatars/me.png</b> 会自动换上。</li>
       </ul>
     </section>
 
