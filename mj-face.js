@@ -266,6 +266,22 @@
     return a.concat(['dong', 'nan', 'xi', 'bei', 'zhong', 'fa', 'bai']);
   })();
 
+  /* ---------- 玩法元数据（单一数据源） ----------
+     所有页面共享：新增 / 改名玩法只改这里一处。
+     id        玩法键（存 mj_mode）
+     name      完整名
+     short     短名（牌桌顶栏 / 历史记录）
+     hand      起手张数
+     sets      胡牌所需面子组数
+     wild      是否有癞子（红中万能）
+     needMen   保定八张专属：一门≥8 门槛（其余玩法无此字段） */
+  var MODES = {
+    tuidaohu: { id: 'tuidaohu', name: '大众推倒胡',       short: '推倒胡',   hand: 13, sets: 4, wild: false },
+    bazhang:  { id: 'bazhang',  name: '保定八张',         short: '保定八张', hand: 13, sets: 4, wild: false, needMen: 8 },
+    laizi:    { id: 'laizi',    name: '红中癞子（百搭版）', short: '红中癞子', hand: 13, sets: 4, wild: true }
+  };
+  var MODE_ORDER = ['tuidaohu', 'bazhang', 'laizi'];
+
   /* ---------- 自动填充 ---------- */
   function fill() {
     ensureDefs();
@@ -281,6 +297,8 @@
     speechName: speechName,
     sortIndex: sortIndex,
     codes: ALL_CODES,
+    MODES: MODES,
+    MODE_ORDER: MODE_ORDER,
     fill: fill,
     ensureDefs: ensureDefs
   };

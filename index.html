@@ -60,6 +60,18 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
     border:1.5px solid rgba(240,208,138,.34);
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.28), inset 0 0 46px rgba(0,0,0,.30);
   }
+  /* 暖金顶部高光：柔和呼吸，只动 GPU 合成属性（opacity / transform），不触发重排 */
+  .app::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;top:0;height:46%;
+    z-index:0;
+    pointer-events:none;
+    background:radial-gradient(74% 100% at 50% 0%, rgba(255,216,140,.26) 0%, rgba(255,196,100,.12) 42%, rgba(255,196,100,0) 72%);
+    will-change:opacity;
+    animation:warmGlow 5.6s ease-in-out infinite;
+  }
+  @keyframes warmGlow{0%,100%{opacity:.55;}50%{opacity:1;}}
   .noise{
     position:absolute;inset:0;width:100%;height:100%;z-index:0;
     opacity:.16;mix-blend-mode:overlay;pointer-events:none;
@@ -219,15 +231,15 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
     border-radius:26px;
     font-size:clamp(30px,5.8vh,46px);
     color:#FFFDF2;
-    background:linear-gradient(180deg,#7DE9A8 0%,#3FBB78 20%,#259158 52%,#177443 78%,#0D5C32 100%);
+    background:linear-gradient(180deg,#FFCE7A 0%,#FFA53D 20%,#F57F1D 52%,#E2600F 78%,#C74608 100%);
     box-shadow:
       0 0 0 2px rgba(201,162,76,.92),
-      0 8px 0 #06331F,
+      0 8px 0 #7A2E06,
       0 10px 14px rgba(0,0,0,.45),
       0 20px 34px rgba(0,0,0,.5),
       inset 0 4px 0 rgba(255,255,255,.5),
       inset 0 -10px 18px rgba(0,0,0,.28);
-    text-shadow:0 2px 4px rgba(0,20,12,.6);
+    text-shadow:0 2px 4px rgba(120,30,0,.55);
   }
   .btn-primary::before{
     content:"";position:absolute;left:6px;right:6px;top:3px;height:48%;
@@ -235,9 +247,16 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
     background:linear-gradient(180deg,rgba(255,255,255,.84) 0,rgba(255,255,255,.5) 6px,rgba(255,255,255,.12) 16px,rgba(255,255,255,0) 30px);
     pointer-events:none;
   }
+  /* 持续扫光：一道亮白光带从左向右循环掠过（只动 background-position，GPU 友好） */
+  .btn-primary::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(108deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 60%);
+    background-size:260% 100%;background-position:150% 0;
+    animation:sheenSweep 3.2s ease-in-out infinite;
+  }
   .btn-primary:active{
-    transform:translateY(4px);
-    box-shadow:0 0 0 2px rgba(201,162,76,.92),0 3px 0 #06331F,0 4px 8px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -4px 12px rgba(0,0,0,.4);
+    transform:scale(.96);
+    box-shadow:0 0 0 2px rgba(201,162,76,.92),0 4px 0 #7A2E06,0 6px 10px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -4px 12px rgba(0,0,0,.4);
     animation:none;
   }
   .btn-ico{
@@ -258,16 +277,16 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
     padding:0 12px;
     border-radius:18px;
     font-size:clamp(20px,3.4vh,27px);
-    color:#42260A;
-    background:linear-gradient(180deg,#FAEFD0 0%,#EBD8A9 46%,#D6BC84 78%,#C7AA6E 100%);
+    color:#4A3A1E;
+    background:linear-gradient(180deg,#EDE6D4 0%,#DED4BC 46%,#CCC0A2 78%,#BEB294 100%);
     box-shadow:
-      0 0 0 1.5px rgba(138,106,42,.9),
-      0 5px 0 #7E5F2A,
+      0 0 0 1.5px rgba(150,132,92,.6),
+      0 5px 0 #6E5B38,
       0 6px 10px rgba(0,0,0,.4),
       0 14px 24px rgba(0,0,0,.34),
-      inset 0 2px 0 rgba(255,246,220,.66),
-      inset 0 -6px 12px rgba(120,85,30,.24);
-    text-shadow:0 1px 0 rgba(255,255,255,.45);
+      inset 0 2px 0 rgba(255,252,242,.6),
+      inset 0 -6px 12px rgba(120,100,55,.18);
+    text-shadow:0 1px 0 rgba(255,255,255,.4);
   }
   .btn-secondary::before{
     content:"";position:absolute;left:8px;right:8px;top:2px;height:18px;border-radius:14px 14px 50% 50% / 10px 10px 12px 12px;
@@ -275,14 +294,14 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
   }
   .btn-secondary:active{
     transform:translateY(3px);
-    background:linear-gradient(180deg,#E9D5A4 0%,#D9C28E 50%,#C5AA73 100%);
-    box-shadow:0 0 0 1.5px rgba(138,106,42,.9),0 2px 0 #7E5F2A,0 3px 7px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,248,224,.5),inset 0 -3px 8px rgba(120,85,30,.3);
+    background:linear-gradient(180deg,#DCD2BC 0%,#CFC4A8 50%,#BCAE90 100%);
+    box-shadow:0 0 0 1.5px rgba(150,132,92,.6),0 2px 0 #6E5B38,0 3px 7px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,252,242,.5),inset 0 -3px 8px rgba(120,100,55,.22);
   }
   .btn-secondary .btn-ico{
     width:clamp(34px,7vh,44px);height:clamp(34px,7vh,44px);border-radius:11px;
-    background:rgba(255,255,255,.46);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 4px rgba(120,85,30,.18);
-    color:#4A2A0A;
+    background:rgba(255,255,255,.42);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85), inset 0 -2px 4px rgba(120,100,55,.15);
+    color:#5A4420;
   }
   .btn-text{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
   .btn-secondary .btn-text{align-items:center;}
@@ -327,11 +346,17 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
   .mp em{font-style:normal;font-size:clamp(11px,1.8vh,13px);font-weight:700;color:rgba(255,236,190,.74);line-height:1.15;white-space:nowrap;}
   .mp.on{
     color:#FFFDF2;
-    background:linear-gradient(180deg,#7DE9A8 0%,#3FBB78 24%,#259158 54%,#16713F 100%);
+    background:linear-gradient(180deg,rgba(255,190,92,.30) 0%,rgba(255,150,50,.22) 46%,rgba(180,96,20,.30) 100%);
     border-color:#FFD777;
-    box-shadow:0 0 0 2px rgba(255,215,119,.55),0 3px 0 #06331F,0 8px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5);
+    box-shadow:
+      0 0 0 2px rgba(255,215,119,.72),
+      0 0 12px 1px rgba(255,190,90,.45),
+      0 3px 0 rgba(120,50,10,.7),
+      0 8px 16px rgba(0,0,0,.45),
+      inset 0 2px 0 rgba(255,255,255,.42);
   }
-  .mp.on em{color:#FFF0C2;}
+  .mp.on em{color:#FFE9B8;}
+  .mp.on b{color:#FFF6DC;text-shadow:0 1px 3px rgba(90,40,0,.6);}
   .mp.on::after{
     content:"✓";position:absolute;right:5px;top:3px;
     font-size:13px;font-weight:900;line-height:1;color:#FFE08A;text-shadow:0 1px 2px rgba(0,0,0,.65);
@@ -341,20 +366,20 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
     display:block;font-size:clamp(12px,2.1vh,16px);font-weight:800;letter-spacing:.08em;
     color:#FFE9A8;opacity:.96;line-height:1.2;margin-top:1px;text-shadow:0 1px 2px rgba(0,20,12,.6);
   }
-  /* 战绩记录：金红醒目；退出：沉稳暗红 */
+  /* 战绩记录：柔和金；退出：沉稳暗红（均降低饱和度，让视觉重心回到主按钮） */
   .btn-secondary.btn-record{
-    color:#4A1408;
-    background:linear-gradient(180deg,#FFE9A8 0%,#FFC94D 44%,#E39A24 80%,#C77E12 100%);
-    box-shadow:0 0 0 1.5px rgba(122,60,10,.9),0 5px 0 #7A4A0C,0 6px 10px rgba(0,0,0,.4),0 14px 24px rgba(0,0,0,.34),inset 0 2px 0 rgba(255,250,230,.78);
+    color:#4A3410;
+    background:linear-gradient(180deg,#F3E6C0 0%,#E4CE96 44%,#CBB07A 80%,#B99C68 100%);
+    box-shadow:0 0 0 1.5px rgba(140,112,58,.65),0 5px 0 #6E5730,0 6px 10px rgba(0,0,0,.4),0 14px 24px rgba(0,0,0,.34),inset 0 2px 0 rgba(255,250,235,.7);
   }
-  .btn-secondary.btn-record .btn-ico{background:rgba(255,255,255,.46);color:#7A2A08;}
+  .btn-secondary.btn-record .btn-ico{background:rgba(255,255,255,.42);color:#6E4A18;}
   .btn-secondary.btn-exit{
-    color:#FFE9DC;
-    background:linear-gradient(180deg,#8A3A32 0%,#6B221C 50%,#4E1612 100%);
-    box-shadow:0 0 0 1.5px rgba(201,162,76,.55),0 5px 0 #2E0B09,0 6px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,220,200,.24);
-    text-shadow:0 1px 2px rgba(0,0,0,.55);
+    color:#F4E8E2;
+    background:linear-gradient(180deg,#7A4A44 0%,#5F3632 50%,#482824 100%);
+    box-shadow:0 0 0 1.5px rgba(160,140,120,.5),0 5px 0 #2E1A18,0 6px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,225,215,.2);
+    text-shadow:0 1px 2px rgba(0,0,0,.5);
   }
-  .btn-secondary.btn-exit .btn-ico{background:rgba(0,0,0,.28);color:#FFD9CC;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
+  .btn-secondary.btn-exit .btn-ico{background:rgba(0,0,0,.28);color:#F0D8CE;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
 
   /* ================= 弹窗：战绩记录 / 退出确认 ================= */
   .modal{
@@ -673,7 +698,7 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
       <!-- 玩法选择：3 种（存 mj_mode，设置页同步） -->
       <div class="mode-pick" id="modePick" role="group" aria-label="选择玩法">
         <button class="mp" type="button" data-mode="tuidaohu" aria-pressed="false"><b>推倒胡</b><em>4 组 + 1 对</em></button>
-        <button class="mp" type="button" data-mode="bazhang" aria-pressed="false"><b>北方八张</b><em>7 张速战</em></button>
+        <button class="mp" type="button" data-mode="bazhang" aria-pressed="false"><b>保定八张</b><em>一门 ≥ 8 张</em></button>
         <button class="mp" type="button" data-mode="laizi" aria-pressed="false"><b>红中癞子</b><em>红中百搭</em></button>
       </div>
 
@@ -950,10 +975,11 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
 
 /* ---------- 玩法选择（存 mj_mode，牌桌与设置页共用） ---------- */
 (function(){
-  var MODES = {
-    tuidaohu: { name: '大众推倒胡',       desc: '4 组 + 1 对 · 经典 13 张' },
-    bazhang:  { name: '北方八张（速战版）', desc: '每人 7 张 · 2 组 + 1 对' },
-    laizi:    { name: '红中癞子（百搭版）', desc: '红中万能 · 13 张' }
+  /* 玩法选择：单一数据源（mj-face.js 的 MJFace.MODES），与牌桌 / 设置页共用 */
+  var MODES = (window.MJFace && window.MJFace.MODES) || {
+    tuidaohu: { name: '大众推倒胡',       short: '推倒胡' },
+    bazhang:  { name: '保定八张',         short: '保定八张' },
+    laizi:    { name: '红中癞子（百搭版）', short: '红中癞子' }
   };
   var pick = document.getElementById('modePick');
   var txt = document.getElementById('startModeTxt');
@@ -991,7 +1017,7 @@ try { if (sessionStorage.getItem('mj_splash_seen') === '1') document.documentEle
   var statsEl = document.getElementById('histStats');
   var clearBtn = document.getElementById('histClear');
   if (!modal || !listEl) return;
-  var MODE_NAME = { tuidaohu: '大众推倒胡', bazhang: '北方八张（速战版）', laizi: '红中癞子（百搭版）' };
+  var MODE_NAME = { tuidaohu: '大众推倒胡', bazhang: '保定八张', laizi: '红中癞子（百搭版）' };
 
   function read(){
     try {

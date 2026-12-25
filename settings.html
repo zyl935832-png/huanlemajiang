@@ -795,7 +795,7 @@
           <span class="check"><i>✓</i></span>
         </button>
         <button class="opt" type="button" data-v="bazhang">
-          <span class="opt-main"><b>北方八张（速战版）</b><em>每人 7 张 · 2 组 + 1 对 · 节奏快</em></span>
+          <span class="opt-main"><b>保定八张</b><em>13 张 · 一门 ≥ 8 张 · 家乡玩法</em></span>
           <span class="check"><i>✓</i></span>
         </button>
         <button class="opt" type="button" data-v="laizi">
@@ -844,6 +844,7 @@
   <button class="share-close" id="shareClose" type="button">关掉</button>
 </div>
 
+<script src="mj-face.js"></script>
 <script>
 (function () {
   'use strict';
@@ -862,11 +863,15 @@
   };
 
   var SPEED_TEXT = { slow: '慢速', normal: '标准', fast: '较快' };
-  var MODE_TEXT = {
-    tuidaohu: '大众推倒胡',
-    bazhang: '北方八张（速战版）',
-    laizi: '红中癞子（百搭版）'
-  };
+  /* 玩法名：单一数据源 mj-face.js 的 MJFace.MODES（缺失时本地兜底，保证设置页独立可用） */
+  var MODE_TEXT = (function () {
+    var src = (window.MJFace && window.MJFace.MODES) || {};
+    var out = {};
+    ['tuidaohu', 'bazhang', 'laizi'].forEach(function (k) {
+      out[k] = (src[k] && src[k].name) || { tuidaohu: '大众推倒胡', bazhang: '保定八张', laizi: '红中癞子（百搭版）' }[k];
+    });
+    return out;
+  })();
   var ME_VOICE_TEXT = {
     auto: '自动（男声优先）', daliu: '大刘', zhangshu: '张叔', wang_daye: '王大爷',
     li_ayi: '李阿姨', zhao_nainai: '赵奶奶', er_niu: '二妞'
