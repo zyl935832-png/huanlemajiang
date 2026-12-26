@@ -41,11 +41,18 @@ jobs:
           mkdir -p www
           cp index.html table.html rules.html settings.html www/
           cp mj-face.js manifest.json sw.js www/
+          cp table-bg.jpg www/
+          if [ -d js ]; then cp -r js www/; fi
+          if [ -d css ]; then cp -r css www/; fi
           cp icon-192.png icon-512.png icon-foreground-512.png www/
           if [ -d audio ]; then cp -r audio www/; fi
           if [ -d avatars ]; then cp -r avatars www/; fi
           echo "--- www/ ---"
           ls -la www
+          echo "--- www/js ---"
+          ls -la www/js || true
+          echo "--- www/css ---"
+          ls -la www/css || true
           echo "--- www/avatars ---"
           ls -la www/avatars || true
           echo "--- www/audio ---"
@@ -243,12 +250,12 @@ jobs:
               canvas.save(d / 'ic_launcher_foreground.png', optimize=True)
               print(name, '->', s, 'px / foreground', c, 'px')
 
-          # 自适应图标底色：深玉绿（与图标主色一致，不再是白底）
+          # 自适应图标底色：深胡桃木（与牌桌实木主题一致，不再是白底）
           bg = res / 'values' / 'ic_launcher_background.xml'
           if bg.exists():
               s = bg.read_text(encoding='utf-8')
               import re
-              s2 = re.sub(r'(<color name="ic_launcher_background">).*?(</color>)', r'\g<1>#0B4A34\g<2>', s)
+              s2 = re.sub(r'(<color name="ic_launcher_background">).*?(</color>)', r'\g<1>#3A2210\g<2>', s)
               bg.write_text(s2, encoding='utf-8')
               print('background color ->', s2.strip().splitlines()[-2:])
           PY
